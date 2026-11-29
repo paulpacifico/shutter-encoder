@@ -4080,6 +4080,8 @@ public class VideoPlayerUI {
 		}
 		
 		lblMode.setBounds(comboMode.getX() - lblMode.getPreferredSize().width - 4, caseInternalTc.getY() + 3, lblMode.getPreferredSize().width, 16);
+		
+		waveformContainer.repaint();
 	}
 	
 	private static void updateIconsPositions() {		

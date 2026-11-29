@@ -943,6 +943,11 @@ public class VideoPlayerCore extends VideoPlayerUI {
 						Main.windowDrag = false;
 								
 						VideoPlayerMultiCuts.updateCurrentSegment();
+												
+						if (playTransition)
+						{
+							playTransition = false;
+						}
 					}
 					
 				});
@@ -1296,11 +1301,6 @@ public class VideoPlayerCore extends VideoPlayerUI {
 		if (frameByFrame)
 		{
 			duration = " -t " + (int) inputFramerateMS + "ms";
-		}
-		
-		if (playTransition)
-		{
-			playTransition = false;
 		}
 		
 		if (FFprobe.hasAudio == false && (Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionReplaceAudio")) == false || Main.list.getSize() == 1))

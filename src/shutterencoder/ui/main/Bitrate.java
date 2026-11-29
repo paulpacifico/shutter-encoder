@@ -568,17 +568,13 @@ public class Bitrate extends Main {
 						&& (comboFonctions.getSelectedItem().toString().equals("H.264")
 								|| comboFonctions.getSelectedItem().toString().equals("H.265"))) {
 					lblVBR.setText("CBR");
-				} else if (lblVBR.getText().equals("CBR")
-						|| lblVBR.getText().equals("VBR")
-								&& comboAccel.getSelectedItem()
-										.equals(language.getProperty("aucune").toLowerCase()) == false
-								&& (comboAccel.getSelectedItem().equals("OSX VideoToolbox") == false
-										|| System.getProperty("os.arch").equals("aarch64"))
-								&& comboFonctions.getSelectedItem().toString().contains("H.26")
-								&& comboAccel.getSelectedItem().equals("Vulkan Video") == false
+				} else if (lblVBR.getText().equals("CBR") || lblVBR.getText().equals("VBR")
+						&& comboAccel.getSelectedItem().equals(language.getProperty("aucune").toLowerCase()) == false
+						&& (comboAccel.getSelectedItem().equals("OSX VideoToolbox") == false || System.getProperty("os.arch").equals("aarch64"))
+						&& comboFonctions.getSelectedItem().toString().contains("H.26")								
 						|| (lblVBR.getText().equals("VBR") && (comboFonctions.getSelectedItem().toString().equals("VP9")
-								|| comboFonctions.getSelectedItem().toString().equals("AV1")
-								|| comboFonctions.getSelectedItem().toString().equals("H.266")))) {
+						|| comboFonctions.getSelectedItem().toString().equals("AV1")
+						|| comboFonctions.getSelectedItem().toString().equals("H.266")))) {
 					lblVBR.setText("CQ");
 					bitrateSize.setText("-");
 					

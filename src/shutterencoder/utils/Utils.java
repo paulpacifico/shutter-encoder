@@ -492,12 +492,14 @@ public class Utils extends Main {
 			else if (getLanguage.contains(Locale.of("bg").getDisplayLanguage())
 			|| getLanguage.contains(Locale.of("vi").getDisplayLanguage())
 			|| getLanguage.contains(Locale.of("pl").getDisplayLanguage())
-			|| getLanguage.contains(Locale.of("ro").getDisplayLanguage())) //use system default font
+			|| getLanguage.contains(Locale.of("ro").getDisplayLanguage())
+			|| getLanguage.equals(Locale.of("tr").getDisplayLanguage())) //use system default font
 			{
 				Main.magnetoFont = "";
 				Main.boldFont = "FreeSans";
 			}
-			else if (getLanguage.equals(Locale.of("sl").getDisplayLanguage()) || getLanguage.equals(Locale.of("cs").getDisplayLanguage())) //Keep header font
+			else if (getLanguage.equals(Locale.of("sl").getDisplayLanguage())
+			|| getLanguage.equals(Locale.of("cs").getDisplayLanguage())) //Keep header font
 			{
 				Main.boldFont = "FreeSans";
 			}
