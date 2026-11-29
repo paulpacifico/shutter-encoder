@@ -1872,25 +1872,28 @@ public class VideoEncoders extends Main {
 						limitedBitrate = " -maxrate " + maxrate + "k -bufsize " + Integer.valueOf((int) (maxrate * 2)) + "k";
 					}
 					
-					String gpu = "";
 					if (comboAccel.getSelectedItem().equals("Nvidia NVENC"))
 					{
-						gpu = " -qp " + FunctionUtils.setVideoBitrate();
+						return " -qp " + FunctionUtils.setVideoBitrate() + limitedBitrate;
 					}
 					else if (comboAccel.getSelectedItem().equals("AMD AMF Encoder"))
 					{
-						gpu = " -qp_i " + FunctionUtils.setVideoBitrate() + " -qp_p " + FunctionUtils.setVideoBitrate() + " -qp_b " + FunctionUtils.setVideoBitrate();        			
+						return " -qp_i " + FunctionUtils.setVideoBitrate() + " -qp_p " + FunctionUtils.setVideoBitrate() + " -qp_b " + FunctionUtils.setVideoBitrate() + limitedBitrate;        			
 					}
 					else if (comboAccel.getSelectedItem().equals("Intel Quick Sync"))
 					{
-						gpu = " -global_quality " + FunctionUtils.setVideoBitrate();
+						return " -qscale:v " + FunctionUtils.setVideoBitrate() + limitedBitrate;
 					}
 					else if (comboAccel.getSelectedItem().equals("VAAPI"))
 					{
 						return " -global_quality:v " + FunctionUtils.setVideoBitrate() + limitedBitrate;
 					}
-						
-		    		return " -crf " + FunctionUtils.setVideoBitrate() + gpu + limitedBitrate;         
+					else if (comboAccel.getSelectedItem().equals("Vulkan Video"))
+					{
+						return " -qp " + FunctionUtils.setVideoBitrate() + limitedBitrate;
+					}
+					else					
+						return " -crf " + FunctionUtils.setVideoBitrate() + limitedBitrate;         
 		        }
 		        else
 		        	return " -b:v " + FunctionUtils.setVideoBitrate() + "k";
@@ -1941,25 +1944,28 @@ public class VideoEncoders extends Main {
 				
 				if (lblVBR.getText().equals("CQ"))
 		        {
-		    		String gpu = "";
 					if ("H.266".equals(comboFonctions.getSelectedItem().toString()) || comboAccel.getSelectedItem().equals("Nvidia NVENC"))
 					{
-						gpu = " -qp " + FunctionUtils.setVideoBitrate();
+						return " -qp " + FunctionUtils.setVideoBitrate() + limitedBitrate;
 					}
 					else if (comboAccel.getSelectedItem().equals("Intel Quick Sync"))
 					{
-						gpu = " -global_quality " + FunctionUtils.setVideoBitrate();
+						return " -qscale:v " + FunctionUtils.setVideoBitrate() + limitedBitrate;
 					}
 					else if (comboAccel.getSelectedItem().equals("AMD AMF Encoder"))
 					{
-						gpu = " -qp_i " + FunctionUtils.setVideoBitrate() + " -qp_p " + FunctionUtils.setVideoBitrate() + " -qp_b " + FunctionUtils.setVideoBitrate();        			
+						return " -qp_i " + FunctionUtils.setVideoBitrate() + " -qp_p " + FunctionUtils.setVideoBitrate() + " -qp_b " + FunctionUtils.setVideoBitrate() + limitedBitrate;        			
 					}
 					else if (comboAccel.getSelectedItem().equals("OSX VideoToolbox"))
 					{
-						gpu = " -q:v " + (31 - (int) Math.ceil((FunctionUtils.setVideoBitrate() * 31) / 51));
+						return " -q:v " + (31 - (int) Math.ceil((FunctionUtils.setVideoBitrate() * 31) / 51)) + limitedBitrate;
 					}
-						
-		    		return " -crf " + FunctionUtils.setVideoBitrate() + gpu + limitedBitrate;          
+					else if (comboAccel.getSelectedItem().equals("Vulkan Video"))
+					{
+						return " -qp " + FunctionUtils.setVideoBitrate() + limitedBitrate;
+					}
+					else
+						return " -crf " + FunctionUtils.setVideoBitrate() + limitedBitrate;          
 		        }
 				else if (lblVBR.getText().equals("CBR") && comboAccel.getSelectedItem().equals(language.getProperty("aucune").toLowerCase()) == false)
 		        {
@@ -1975,7 +1981,28 @@ public class VideoEncoders extends Main {
 				
 				if (lblVBR.getText().equals("CQ"))
 		        {
-		        	return " -crf " + FunctionUtils.setVideoBitrate();   
+					if (comboAccel.getSelectedItem().equals("Nvidia NVENC"))
+					{
+						return " -qp " + FunctionUtils.setVideoBitrate();
+					}
+					else if (comboAccel.getSelectedItem().equals("Intel Quick Sync"))
+					{
+						return " -qscale:v " + FunctionUtils.setVideoBitrate();
+					}
+					else if (comboAccel.getSelectedItem().equals("AMD AMF Encoder"))
+					{
+						return " -qp_i " + FunctionUtils.setVideoBitrate() + " -qp_p " + FunctionUtils.setVideoBitrate() + " -qp_b " + FunctionUtils.setVideoBitrate();        			
+					}
+					else if (comboAccel.getSelectedItem().equals("OSX VideoToolbox"))
+					{
+						return " -q:v " + (31 - (int) Math.ceil((FunctionUtils.setVideoBitrate() * 31) / 51));
+					}
+					else if (comboAccel.getSelectedItem().equals("Vulkan Video"))
+					{
+						return " -qp " + FunctionUtils.setVideoBitrate();
+					}
+					else
+						return " -crf " + FunctionUtils.setVideoBitrate();  
 		        }
 		        else
 		        	return " -b:v " + FunctionUtils.setVideoBitrate() + "k";

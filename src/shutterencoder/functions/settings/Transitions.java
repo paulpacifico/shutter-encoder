@@ -169,7 +169,7 @@ public class Transitions extends Main {
 	    		long audioInValue = (long) (Integer.parseInt(Main.spinnerAudioFadeIn.getText()) * ((float) 1000 / FFprobe.currentFPS));
 				
 	    		if (isVideoPlayer)
-	    		{
+	    		{	    			
 					if (VideoPlayerCore.cursorWaveform.getX() == VideoPlayerUI.playerMarkIn || VideoPlayerUI.playTransition)
 					{
 						audioFilter += "afade=in:st=0ms:d=" + audioInValue + "ms";
