@@ -29,6 +29,7 @@ import javax.swing.JOptionPane;
 import shutterencoder.ui.main.Main;
 import shutterencoder.ui.main.UIController;
 import shutterencoder.ui.others.Console;
+import shutterencoder.utils.Utils;
 
 public class Demucs extends Main {
 	
@@ -61,18 +62,12 @@ public class Demucs extends Main {
 			{	    									
 				if (System.getProperty("os.name").contains("Windows"))
 				{
-					String[] cmd = { demucsFolder.toString() + "/python.exe", "-m", "pip", "install", "demucs", "torchcodec", "numpy==1.25.2", "--target", demucsFolder.toString(), "--no-warn-script-location" };
+					String[] cmd = { demucsFolder.toString() + "/python.exe", "-m", "pip", "install", "demucs", "torch==2.9.1", "torchaudio==2.9.1", "torchcodec==0.9.1", "numpy==1.25.2", "--target", demucsFolder.toString(), "--no-warn-script-location" };
 					Python.installModule(demucsFolder, cmd, demucs);						 	
 				}
 				else
 				{
-					String[] cmd = { demucsFolder.toString() + "/bin/python3", "-m", "pip", "install", "demucs", "torchcodec", "numpy==1.25.2", "--no-warn-script-location" };
-					
-					if (System.getProperty("os.name").contains("Mac") && arch.equals("x86_64"))
-					{
-						cmd = new String[] { demucsFolder.toString() + "/bin/python3", "-m", "pip", "install", "demucs", "torchcodec", "numpy==1.25.2", "--no-warn-script-location" };
-					}
-					
+					String[] cmd = { demucsFolder.toString() + "/bin/python3", "-m", "pip", "install", "demucs", "torch==2.9.1", "torchaudio==2.9.1", "torchcodec==0.9.1", "numpy==1.25.2", "--no-warn-script-location" };
 					Python.installModule(demucsFolder, cmd, demucs);			
 				}
 			}
@@ -103,7 +98,7 @@ public class Demucs extends Main {
 						processBuilder.command().add("-c");
 						processBuilder.command().add(
 						    "import os; os.add_dll_directory(r'" +
-						    new File(FFmpeg.PathToFFMPEG).getParent().replace("/", "\\") +
+						    Utils.getLibraryPath().replace("/", "\\") +
 						    "'); import runpy; runpy.run_module('demucs', run_name='__main__')"
 						);							
 					}
@@ -134,7 +129,7 @@ public class Demucs extends Main {
 					processBuilder.command().add("../{stem}.{ext}");
 					processBuilder.command().add(file);
 				
-					Console.consolePYTHON.append(language.getProperty("command") + String.join(" ", processBuilder.command()));	
+					Console.consolePYTHON.append(language.getProperty("command") + " " + String.join(" ", processBuilder.command()));	
 					
 					//Adding ffmpeg the the PATH environment						        			        
 			        if (System.getProperty("os.name").contains("Mac"))

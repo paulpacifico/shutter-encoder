@@ -57,6 +57,7 @@ public class Ytdlp extends Main {
 	public static File outputFile;
 	public static StringBuilder formatsOutput;
 	public static String format = "";
+	public static List<String> downloadedFiles = new ArrayList<>();
 
 	public static boolean checkYOUTUBEDL() {
 
@@ -189,17 +190,18 @@ public class Ytdlp extends Main {
 						    args.add(FFmpeg.PathToFFMPEG);
 						    args.add("--no-continue");
 						    args.add("--no-part");
+						    args.add("--progress");
 						    args.add("-o");
 						    args.add(outputFile.getAbsolutePath());
 
 						    processYOUTUBEDL = new ProcessBuilder(args);
 						}
 						else
-							processYOUTUBEDL = new ProcessBuilder(PathToYOUTUBEDL, format, cmd, "--restrict-filenames", "--ffmpeg-location", FFmpeg.PathToFFMPEG, "--no-continue", "--no-part", "-o","" + '"' + outputFile +'"');
+							processYOUTUBEDL = new ProcessBuilder(PathToYOUTUBEDL, format, cmd, "--restrict-filenames", "--ffmpeg-location", FFmpeg.PathToFFMPEG, "--no-continue", "--no-part", "--progress", "-o", outputFile.getAbsolutePath());
 					}
 					else
 					{
-						processYOUTUBEDL = new ProcessBuilder("/bin/bash", "-c", PathToYOUTUBEDL + " " + format + " " + cmd + options + " --restrict-filenames --no-continue --ffmpeg-location " + FFmpeg.PathToFFMPEG + " --no-part -o " + '"' + outputFile + '"');
+						processYOUTUBEDL = new ProcessBuilder("/bin/bash", "-c", PathToYOUTUBEDL + " " + format + " " + cmd + options + " --restrict-filenames --no-continue --ffmpeg-location " + FFmpeg.PathToFFMPEG + " --no-part --progress -o " + '"' + outputFile + '"');
 					}
 									
 					isRunning = true;	
@@ -211,8 +213,6 @@ public class Ytdlp extends Main {
 			        			        
 			        String lineOutput;
 			        boolean readFFmpeg = false;
-			        		
-			        Console.consoleYOUTUBEDL.append(System.lineSeparator());
 			        
 					do {
 																		
@@ -245,22 +245,24 @@ public class Ytdlp extends Main {
 				        }
 				        else
 				        	lineOutput = br.readLine();
-				        																									
-					    Console.consoleYOUTUBEDL.append(lineOutput + System.lineSeparator());
 		                
 					    if (lineOutput != null)
 					    {
-					    	if (lineOutput.contains("Destination"))
+					    	Console.consoleYOUTUBEDL.append(lineOutput + System.lineSeparator());
+					    	
+					    	if (lineOutput.startsWith("[download] Destination: "))
 					    	{
-					    		 lblCurrentEncoding.setForeground(Color.LIGHT_GRAY);
-					    		 lblCurrentEncoding.setText(lineOutput.substring(24).replace(lblDestination1.getText(), "").substring(1));
-					    		 outputFile = new File(lblDestination1.getText() + "/" + lblCurrentEncoding.getText());
+					    		downloadedFiles.add(lineOutput.substring("[download] Destination: ".length()).trim());
+					    		
+					    		lblCurrentEncoding.setForeground(Color.LIGHT_GRAY);
+					    		lblCurrentEncoding.setText(lineOutput.substring(24).replace(lblDestination1.getText(), "").substring(1));
+					    		outputFile = new File(lblDestination1.getText() + "/" + lblCurrentEncoding.getText());
 					    		 
-					    		 if (VideoWeb.caseTimecode.isSelected())
-					    		 {
-					    			 readFFmpeg = true;
-					    		 }
-					    	}
+					    		if (VideoWeb.caseTimecode.isSelected())
+					    		{
+					    			readFFmpeg = true;
+					    		}
+					    	}					    	
 					    		
 						    if (lineOutput.contains("ETA") && lineOutput.contains("Unknown ETA") == false && lineOutput.contains("ETA Unknown") == false && VideoWeb.caseTimecode.isSelected() == false)
 						    {
@@ -291,7 +293,7 @@ public class Ytdlp extends Main {
 						    	    double value = Double.parseDouble(m.group());
 						    	    Thread.sleep((int) Math.ceil(value));
 						    	}
-						    }
+						    }					    	
 					    }
 					    						          						        		
 					} while (lineOutput != null && cancelled == false);	
@@ -317,7 +319,7 @@ public class Ytdlp extends Main {
 		});		
 		runProcess.start();
 	}
-
+	
 	public static void update() {
 			
 		if (checkYOUTUBEDL() == false)
@@ -352,18 +354,17 @@ public class Ytdlp extends Main {
 			        BufferedReader br = new BufferedReader(isr);
 			        String lineOutput;
 			        	
-			        Console.consoleYOUTUBEDL.append(System.lineSeparator());
-			        
 					do {
 						lineOutput = br.readLine();		
-												
-					    Console.consoleYOUTUBEDL.append(lineOutput + System.lineSeparator());		                
+						
+						if (lineOutput != null)
+					    {
+							Console.consoleYOUTUBEDL.append(lineOutput + System.lineSeparator());		                
+					    }
 						          						        		
-					} while(lineOutput != null && cancelled == false);	
+					} while (lineOutput != null && cancelled == false);	
 					process.waitFor();			
 					
-					Console.consoleYOUTUBEDL.append(System.lineSeparator());
-														
 					} catch (IOException | InterruptedException e) {
 	                    error = true;
 	                    cancelled = true;
