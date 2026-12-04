@@ -1020,7 +1020,9 @@ public class ChooseFunction extends Main {
 							addToList.setText(language.getProperty("dropFilesHere"));
 
 							if (list.getSize() == 0)
+							{
 								addToList.setVisible(true);
+							}
 							else
 								addToList.setVisible(false);
 							

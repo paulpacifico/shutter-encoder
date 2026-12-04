@@ -106,7 +106,8 @@ public class ImageSequence extends Main {
 						
 						caseSequenceFPS.setEnabled(false);
 					}
-	
+					
+					VideoPlayerCore.videoPath = null;	
 					VideoPlayerUtils.setMedia();
 				}
 			}
@@ -124,10 +125,6 @@ public class ImageSequence extends Main {
 
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-
-				if (caseBlend.isSelected() == false)
-					sliderBlend.setValue(0);
-
 				VideoPlayerCore.playerSetTime(VideoPlayerCore.playerCurrentFrame); // Use VideoPlayer.resizeAll and reload the
 																			// frame
 			}
@@ -169,7 +166,6 @@ public class ImageSequence extends Main {
 
 			@Override
 			public void mouseReleased(MouseEvent e) {
-
 				//Only visible when playing the video
 				VideoPlayerCore.playerSetTime(VideoPlayerCore.playerCurrentFrame);
 			}
@@ -187,7 +183,6 @@ public class ImageSequence extends Main {
 
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-
 				VideoPlayerCore.playerSetTime(VideoPlayerCore.playerCurrentFrame); // Use VideoPlayer.resizeAll and reload the
 																			// frame
 			}

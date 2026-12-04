@@ -1270,7 +1270,7 @@ public class VideoPlayerUI {
 					}					
 				}
 				else if (btnPlay.getName().equals("play"))
-				{		
+				{
 					if (VideoPlayerCore.bufferedFrames.size() > 0 || VideoPlayerUtils.preview != null || previousFrame || Main.caseAddSubtitles.isSelected())
 					{				
 						if (VideoPlayerCore.bufferedFrames.size() > 0 || VideoPlayerUtils.preview != null)
@@ -1284,7 +1284,7 @@ public class VideoPlayerUI {
 							//IMPORTANT enable GPU decoding after using btnPrevious
 							previousFrame = false;
 						}
-												
+						
 						VideoPlayerCore.playerSetTime(VideoPlayerCore.playerCurrentFrame);
 					}
 					
@@ -4114,9 +4114,9 @@ public class VideoPlayerUI {
 	}
 	
 	public static void resizeAll() {
-							
+					
 		if (Main.doNotLoadImage == false)	
-		{						
+		{
 			//Clear the buffer
 			if (VideoPlayerCore.bufferedFrames.size() > 0)
 			{			
@@ -4428,7 +4428,7 @@ public class VideoPlayerUI {
 			
 			//Icons positions
 			updateIconsPositions();
-			
+						
 			if (Main.windowDrag == false && VideoPlayerCore.videoPath != null && isPiping == false)
 			{									
 				if (VideoPlayerUtils.preview != null && fileDuration > 40)

@@ -87,7 +87,7 @@ public class VideoPlayerUtils extends VideoPlayerCore {
 	public static Process processLoadImage;
 	
 	public static void setMedia() {
-						
+			
 		//Wait for UI to finish loading
 		if (Main.uiLoaded.getCount() > 0)
 			return;
@@ -101,7 +101,7 @@ public class VideoPlayerUtils extends VideoPlayerCore {
 		    	|| (Main.btnStart.getText().equals(Main.language.getProperty("btnPauseFunction")) == false
 		    	&& Main.btnStart.getText().equals(Main.language.getProperty("resume")) == false
 		    	&& Main.btnStart.getText().equals(Main.language.getProperty("btnStopRecording")) == false))
-		    	{
+		    	{					
 		   	    	//Updating video file
 					if (Main.list.getSize() > 0)
 					{				
@@ -177,7 +177,7 @@ public class VideoPlayerUtils extends VideoPlayerCore {
 								} catch (InterruptedException er) {
 								    Thread.currentThread().interrupt();
 								}
-							}
+							}							
 							
 							if (Main.scanIsRunning == false)
 								videoPath = Main.fileList.getSelectedValue();
@@ -234,16 +234,17 @@ public class VideoPlayerUtils extends VideoPlayerCore {
 									isRaw = true;
 									FFprobe.totalLength = 0;
 							}
-				
+							
 							try {
 								FunctionUtils.analyze(new File(videoPath), isRaw, true);
-							} catch (InterruptedException e) {}
+							} catch (InterruptedException e) {}							
+							
+							fileDuration = FFprobe.totalLength; //Avoid a bug when totalLength is loader somewhere else							
 							
 							//IMPORTANT							
 							btnStop.doClick();							
-							Main.fileList.repaint();							
-							fileDuration = FFprobe.totalLength; //Avoid a bug when totalLength is loader somewhere else
-
+							Main.fileList.repaint();						
+							
 							if (isRaw)
 							{
 								Main.btnStart.setEnabled(true);
@@ -625,7 +626,9 @@ public class VideoPlayerUtils extends VideoPlayerCore {
 						Main.frame.setVisible(true);
 					}
 					else		
+					{
 						resizeAll();
+					}
 							
 					if (Main.fileList.hasFocus() == false)
 					{
@@ -1395,7 +1398,7 @@ public class VideoPlayerUtils extends VideoPlayerCore {
 	    {
 	        return;
 	    }
-
+	    
 	    //Stop player
 		if (playerIsPlaying())
 		{

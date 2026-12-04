@@ -693,7 +693,7 @@ public class VideoPlayerCore extends VideoPlayerUI {
 							
 		if (fileDuration <= 40)
 			return;
-		 
+				 
 		synchronized (setTimeLock)
 		{		
 			if (setTime != null && setTime.isAlive())
@@ -1022,7 +1022,7 @@ public class VideoPlayerCore extends VideoPlayerUI {
 		{
 			return;
 		}
-			
+		
 		synchronized (setTimeLock)
 		{
 			if (setTime != null)
@@ -1722,7 +1722,12 @@ public class VideoPlayerCore extends VideoPlayerUI {
 		//Add filters
 		filter = " -vf " + '"' + filter;
 			
-		boolean disableVumeter = Arrays.asList(FFprobe.audioCodecs).contains("apple_apac");
+		boolean disableVumeter = false;
+		if (FFprobe.audioCodecs == null || Arrays.asList(FFprobe.audioCodecs).contains("apple_apac"))
+		{
+			disableVumeter = true;
+		}
+		
 		
 		if (caseVuMeter.isSelected() && FFprobe.hasAudio && Main.caseAddSubtitles.isSelected() == false && VideoPlayerUtils.preview == null && disableVumeter == false)
 		{

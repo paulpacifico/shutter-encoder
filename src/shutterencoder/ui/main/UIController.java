@@ -28,6 +28,8 @@ import java.awt.Font;
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsDevice;
 import java.awt.GraphicsEnvironment;
+import java.awt.Insets;
+import java.awt.Rectangle;
 import java.awt.Taskbar;
 import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
@@ -465,7 +467,7 @@ public class UIController extends Main {
 	}
 
 	public static void toggleFullscreen() {
-
+		
 		//Avoid glitch when resizing while playing
 		if (VideoPlayerCore.playerIsPlaying())
 			VideoPlayerUI.playerLoop = false;
@@ -476,60 +478,61 @@ public class UIController extends Main {
 			VideoPlayerUtils.preview = null;
 		}
 
-		Dimension dim = Toolkit.getDefaultToolkit().getScreenSize();
-
 		GraphicsConfiguration config = frame.getGraphicsConfiguration();
-		GraphicsDevice myScreen = config.getDevice();
-		GraphicsEnvironment env = GraphicsEnvironment.getLocalGraphicsEnvironment();
-		GraphicsDevice[] allScreens = env.getScreenDevices();
-		int screenIndex = -1;
-		for (int i = 0; i < allScreens.length; i++) {
-			if (allScreens[i].equals(myScreen)) {
-				screenIndex = i;
-				break;
-			}
-		}
+		Rectangle bounds = config.getBounds();
+		Insets insets = Toolkit.getDefaultToolkit().getScreenInsets(config);
 
-		double dpiScaleFactor = 1.0;
-		if (System.getProperty("os.name").contains("Windows")) {
-			double trueHorizontalLines = allScreens[screenIndex].getDefaultConfiguration().getBounds().getHeight();
-			double scaledHorizontalLines = allScreens[screenIndex].getDisplayMode().getHeight();
-			dpiScaleFactor = trueHorizontalLines / scaledHorizontalLines;
-		}
+		// Some Linux desktops (Wayland/XWayland, some panels) report no insets: fall back to taskBarHeight
+		int insetTop = insets.top;
+		int insetBottom = insets.bottom;
+		if (insetTop + insetBottom == 0)
+			insetBottom = taskBarHeight;
 
-		int screenHeight = (int) (allScreens[screenIndex].getDisplayMode().getHeight() * dpiScaleFactor);
-		int screenWidth = (int) (allScreens[screenIndex].getDisplayMode().getWidth() * dpiScaleFactor);
-		int screenX = (int) allScreens[screenIndex].getDefaultConfiguration().getBounds().getX();
+		int screenX = bounds.x + insets.left;
+		int screenY = bounds.y + insetTop;
+		int screenWidth = bounds.width - insets.left - insets.right;
+		int usableHeight = bounds.height - insetTop - insetBottom;
 
 		if (Settings.btnDisableVideoPlayer.isSelected())
 			screenX = frame.getX();
-		
-		int height = 0;
-		int screenOffset = allScreens[screenIndex].getDefaultConfiguration().getBounds().y;
 
-		if ((frame.getHeight() < screenHeight - taskBarHeight || (frame.getWidth() < screenWidth && Settings.btnDisableVideoPlayer.isSelected() == false)) && frame.getWidth() != 654 && frame.getWidth() != (extendedWidth - 312))
-		{
-			height = screenHeight - taskBarHeight - frame.getHeight();
+		// Window managers on Linux often change sizes by a few pixels (decorations, snapping),
+		// so sizes are compared with a tolerance instead of exact equality.
+		final int tolerance = 8;
+
+		boolean videoPlayerDisabled = Settings.btnDisableVideoPlayer.isSelected();
+		boolean compactWidth = frame.getWidth() == 654 || frame.getWidth() == (extendedWidth - 312);
+		boolean fullHeight = frame.getHeight() >= usableHeight - tolerance;
+		boolean fullWidth = Math.abs(frame.getWidth() - screenWidth) <= tolerance;
+
+		int height;
+
+		// Go fullscreen
+		if ((!fullHeight || (!fullWidth && !videoPlayerDisabled)) && !compactWidth)
+		{			
+			height = usableHeight - frame.getHeight();
 			resizeAll(screenWidth, height);
-			frame.setLocation(screenX, screenOffset);
+			frame.setLocation(screenX, screenY);
 		}
-		else if ((frame.getHeight() == screenHeight - taskBarHeight && frame.getWidth() == screenWidth))
-		{
+		else if (fullHeight && fullWidth) // Leave fullscreen, back to normal size, centered on the current screen
+		{			
 			height = minHeight - frame.getHeight();
 			resizeAll(extendedWidth, height);
-			frame.setLocation(screenX + dim.width / 2 - frame.getSize().width / 2, dim.height / 2 - frame.getSize().height / 2 + screenOffset);
+			frame.setLocation(
+				bounds.x + (bounds.width - frame.getWidth()) / 2,
+				bounds.y + (bounds.height - frame.getHeight()) / 2);
 		}
-		else if (frame.getHeight() >= screenHeight - taskBarHeight)
-		{
+		else if (fullHeight) // Compact width, currently full height: shrink height only
+		{			
 			height = minHeight - frame.getHeight();
 			resizeAll(frame.getWidth(), height);
-			frame.setLocation(frame.getX(), dim.height / 2 - frame.getSize().height / 2 + screenOffset);
+			frame.setLocation(frame.getX(), bounds.y + (bounds.height - frame.getHeight()) / 2);
 		}
-		else
-		{
-			height = screenHeight - taskBarHeight - frame.getHeight();
+		else // Compact width, currently small: grow height only
+		{			
+			height = usableHeight - frame.getHeight();
 			resizeAll(frame.getWidth(), height);
-			frame.setLocation(frame.getX(), screenOffset);
+			frame.setLocation(frame.getX(), screenY);
 		}
 
 		if (VideoPlayerCore.setTime != null && VideoPlayerUI.isPiping == false)

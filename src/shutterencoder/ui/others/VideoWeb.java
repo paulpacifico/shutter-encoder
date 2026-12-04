@@ -97,8 +97,8 @@ public class VideoWeb {
 	private JPasswordField textPass;
 	private JLabel lblQualit;
 	private JButton btnOK;
-	private JCheckBox caseMP3;
-	private JCheckBox caseWAV;
+	private JCheckBox caseConvertTo;
+	private JComboBox<String> comboConvertTo;
 	private JCheckBox caseAuto;
 	public static JCheckBox caseMetadata;
 	public static JCheckBox caseSubtitles;
@@ -683,6 +683,7 @@ public class VideoWeb {
 		});
 		
 		comboCookies = new JComboBox<String>();
+		comboCookies.setName("comboCookies");
 		comboCookies.setEnabled(false);
 		comboCookies.addItem("chrome");	
 		comboCookies.addItem("firefox");
@@ -699,6 +700,7 @@ public class VideoWeb {
 		grpURL.add(comboCookies);
 		
 		comboFormats = new JComboBox<String>();
+		comboFormats.setName("comboFormats");
 		comboFormats.addItem("default");
 		comboFormats.addItem("bestvideo+bestaudio");					
 		comboFormats.addItem("up to 4K");
@@ -758,26 +760,28 @@ public class VideoWeb {
 				startDownload();
 			}
 		});
+				
+		caseConvertTo = new JCheckBox(Main.language.getProperty("convertTo"));
+		caseConvertTo.setFont(new Font(Main.mainFont, Font.PLAIN, 12));
+		caseConvertTo.setBounds(121, caseAuto.getY(), caseConvertTo.getPreferredSize().width + 4, 16);		
+		grpURL.add(caseConvertTo);
 		
-		caseMP3 = new JCheckBox(Main.language.getProperty("caseMP3"));
-		caseMP3.setFont(new Font(Main.mainFont, Font.PLAIN, 12));
-		caseMP3.setBounds(121, caseAuto.getY(), caseMP3.getPreferredSize().width + 4, 16);		
-		grpURL.add(caseMP3);
-		
-		caseMP3.addActionListener(new ActionListener(){
+		caseConvertTo.addActionListener(new ActionListener(){
 
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				
-				if (caseMP3.isSelected())
+				if (caseConvertTo.isSelected())
 				{
-					caseWAV.setSelected(false);
+					comboConvertTo.setEnabled(true);
 					
 					if (caseAuto.isSelected())
 						comboFormats.setSelectedItem("bestaudio");
 				}
 				else
 				{
+					comboConvertTo.setEnabled(false);
+					
 					if (caseAuto.isSelected())
 						comboFormats.setSelectedIndex(0);
 				}
@@ -785,30 +789,21 @@ public class VideoWeb {
 			
 		});
 		
-		caseWAV = new JCheckBox(Main.language.getProperty("caseWAV"));
-		caseWAV.setFont(new Font(Main.mainFont, Font.PLAIN, 12));
-		caseWAV.setBounds(caseMP3.getX() + caseMP3.getWidth(), caseAuto.getY(), caseWAV.getPreferredSize().width + 4, 16);		
-		grpURL.add(caseWAV);
-		
-		caseWAV.addActionListener(new ActionListener(){
-
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				if (caseWAV.isSelected())
-				{
-					caseMP3.setSelected(false);
-					
-					if (caseAuto.isSelected())
-						comboFormats.setSelectedItem("bestaudio");
-				}
-				else
-				{
-					if (caseAuto.isSelected())
-						comboFormats.setSelectedIndex(0);
-				}
-			}
-			
-		});
+		comboConvertTo = new JComboBox<String>();
+		comboConvertTo.setName("comboConvertTo");
+		comboConvertTo.setEnabled(false);
+		comboConvertTo.addItem("wav");	
+		comboConvertTo.addItem("mp3");
+		comboConvertTo.addItem("aac");
+		comboConvertTo.addItem("opus");						
+		comboConvertTo.addItem("vorbis");
+		comboConvertTo.addItem("m4a");		
+		comboConvertTo.addItem("flac");		
+		comboConvertTo.addItem("alac");
+		comboConvertTo.setLocation(caseConvertTo.getX() + caseConvertTo.getWidth() + 4, caseConvertTo.getY() - 2);	
+		comboConvertTo.setSize(comboConvertTo.getPreferredSize().width, 18);
+		comboConvertTo.setMaximumRowCount(10);
+		grpURL.add(comboConvertTo);
 		
 		frame.getContentPane().add(grpURL);			
 		
@@ -938,6 +933,11 @@ public class VideoWeb {
 			options += " --video-password " + '"' + textVideoPass.getText() + '"';
 		}
 		
+		if (caseConvertTo.isSelected())
+		{
+			options += " --extract-audio --audio-format " + comboConvertTo.getSelectedItem().toString();
+		}
+		
 		return options;		
 	}
 	
@@ -1003,8 +1003,7 @@ public class VideoWeb {
 								}
 							}	
 							else
-								Ytdlp.format = "-f " + comboFormats.getSelectedItem().toString();
-							
+								Ytdlp.format = "-f " + comboFormats.getSelectedItem().toString();							
 						}							
 						else
 						{
@@ -1028,48 +1027,8 @@ public class VideoWeb {
 					    	 if (Ytdlp.outputFile.exists()) 
 					    		 Ytdlp.outputFile.delete();
 						}
-						else //Audio conversion
-						{
-				    	   Main.lblRemainingTime.setVisible(false);
-				    	   String ext = Ytdlp.outputFile.toString().substring(Ytdlp.outputFile.toString().lastIndexOf("."));
-				    	   if (caseWAV.isSelected())
-				    	   {		
-				    		   	Main.lblCurrentEncoding.setText(Main.language.getProperty("convertToWAV")); 
-								String cmd = " -vn -y ";
-								FFmpeg.run(" -i " + '"' + Ytdlp.outputFile.toString() + '"' + cmd + '"'  + Ytdlp.outputFile.toString().replace(ext, ".wav") + '"');	
-							
-								do { 
-									Thread.sleep(100);		
-								} while (FFmpeg.isRunning && FFmpeg.cancelled == false);			
-								
-						       //Suppression du fichier audio si processus annulé
-						       if (Main.cancelled)
-						       {
-						    	   File audioFile = new File (Ytdlp.outputFile.toString().replace(ext, ".wav"));
-						    	   audioFile.delete();
-						       }
-				    	   }
-				    	   else if (caseMP3.isSelected())
-				    	   {
-				    		   Main.lblCurrentEncoding.setText(Main.language.getProperty("convertToMP3"));  
-				    		   String cmd = " -vn -c:a mp3 -b:a 256k -y ";
-				    		   FFmpeg.run(" -i " + '"' + Ytdlp.outputFile.toString() + '"' + cmd + '"'  + Ytdlp.outputFile.toString().replace(ext, ".mp3") + '"');	
-							
-						       do { 
-						    	   Thread.sleep(100);		
-						       } while (FFmpeg.isRunning && FFmpeg.cancelled == false);			
-						       
-						       //Suppression du fichier audio si processus annulé
-						       if (Main.cancelled)
-						       {
-						    	   File audioFile = new File (Ytdlp.outputFile.toString().replace(ext, ".mp3"));
-						    	   audioFile.delete();
-						       }
-				    	   }		    	   			       
-						}
-				       					       
-						if (Main.cancelled == false)
-						{
+						else
+						{							
 							complete++;
 							Main.lblFilesEnded.setText(FunctionUtils.completedFiles(complete));
 							
@@ -1079,6 +1038,9 @@ public class VideoWeb {
 								Utils.openFile(new File(Main.lblDestination1.getText()));
 							}
 						}
+						
+						Ytdlp.downloadedFiles.clear();
+						
 						UIController.enableAll();
 						UIController.endOfFunction();							
 	        			FunctionUtils.addFileForMail(Ytdlp.outputFile.toString());		       
@@ -1091,7 +1053,7 @@ public class VideoWeb {
 				
 		Utils.changeDialogVisibility(frame, true);				
 	}
-
+	
 	private void PasteFromClipBoard(boolean mouse){
 		
 		if (textURL.getText().equals(Main.language.getProperty("textURL")))

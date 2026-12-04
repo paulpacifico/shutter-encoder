@@ -97,23 +97,23 @@ public class StatusBar extends Main {
 		    @Override
 		    public void mouseMoved(MouseEvent e) {
 		    	
-		    	if (MouseInfo.getPointerInfo().getLocation().x - Main.frame.getLocation().x > Main.frame.getSize().width - 20)
+		    	if (MouseInfo.getPointerInfo().getLocation().x - frame.getLocation().x > frame.getSize().width - 20)
 		    	{
-					Main.frame.setCursor(Cursor.getPredefinedCursor(Cursor.SE_RESIZE_CURSOR));
+					frame.setCursor(Cursor.getPredefinedCursor(Cursor.SE_RESIZE_CURSOR));
 				}
-		    	else if (MouseInfo.getPointerInfo().getLocation().x < Main.frame.getX() + 20)
+		    	else if (MouseInfo.getPointerInfo().getLocation().x < frame.getX() + 20)
 		    	{
-					Main.frame.setCursor(Cursor.getPredefinedCursor(Cursor.SW_RESIZE_CURSOR));
+					frame.setCursor(Cursor.getPredefinedCursor(Cursor.SW_RESIZE_CURSOR));
 				}
 		    	else if ((MouseInfo.getPointerInfo().getLocation().y - frame.getLocation().y) > frame.getSize().height - 20)
 		    	{
-					frame.setCursor(Cursor.getPredefinedCursor(Cursor.S_RESIZE_CURSOR));
+		    		frame.setCursor(Cursor.getPredefinedCursor(Cursor.S_RESIZE_CURSOR));
 				}
 		    	else
 		    	{
-					if (Main.windowDrag == false && Main.frame.getCursor().equals(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR)) == false)
+					if (windowDrag == false && frame.getCursor().equals(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR)) == false)
 					{
-						Main.frame.setCursor(Cursor.getPredefinedCursor(Cursor.DEFAULT_CURSOR));
+						frame.setCursor(Cursor.getPredefinedCursor(Cursor.DEFAULT_CURSOR));
 					}
 				}
 		    }
@@ -258,8 +258,8 @@ public class StatusBar extends Main {
 			}
 		});
 
-		lblGpuDecoding = new JLabel(Main.language.getProperty("lblGpuDecoding"));
-		lblGpuDecoding.setFont(new Font(Main.mainFont, Font.PLAIN, 12));
+		lblGpuDecoding = new JLabel(language.getProperty("lblGpuDecoding"));
+		lblGpuDecoding.setFont(new Font(mainFont, Font.PLAIN, 12));
 		lblGpuDecoding.setBounds(750, lblBy.getY(), lblGpuDecoding.getPreferredSize().width, 15);
 		statusBar.add(lblGpuDecoding);
 		
@@ -273,7 +273,7 @@ public class StatusBar extends Main {
 
 		comboGPUDecoding = new JComboBox<String>(LibraryUtils.hwaccels.toString().split(System.lineSeparator()));
 		comboGPUDecoding.setName("comboGPUDecoding");
-		comboGPUDecoding.setFont(new Font(Main.mainFont, Font.PLAIN, 10));
+		comboGPUDecoding.setFont(new Font(mainFont, Font.PLAIN, 10));
 		comboGPUDecoding.setEditable(false);
 		
 		if (System.getProperty("os.name").contains("Linux"))
@@ -352,14 +352,14 @@ public class StatusBar extends Main {
 		comboSelectedGPU.setBounds(lblGpuDecoding.getLocation().x - comboSelectedGPU.getWidth() - 6, comboSelectedGPU.getY(), 60, 16);	
 		statusBar.add(comboSelectedGPU);
 
-		lblGpuFiltering = new JLabel(Main.language.getProperty("lblGpuFiltering"));
-		lblGpuFiltering.setFont(new Font(Main.mainFont, Font.PLAIN, 12));
+		lblGpuFiltering = new JLabel(language.getProperty("lblGpuFiltering"));
+		lblGpuFiltering.setFont(new Font(mainFont, Font.PLAIN, 12));
 		lblGpuFiltering.setBounds(comboGPUDecoding.getLocation().x + comboGPUDecoding.getWidth() + 6, lblBy.getY(), lblGpuFiltering.getPreferredSize().width, 15);
 		statusBar.add(lblGpuFiltering);
 
 		comboGPUFilter = new JComboBox<String>(new String[] { "auto", language.getProperty("aucun") });
 		comboGPUFilter.setName("comboGPUFilter");
-		comboGPUFilter.setFont(new Font(Main.mainFont, Font.PLAIN, 10));
+		comboGPUFilter.setFont(new Font(mainFont, Font.PLAIN, 10));
 		comboGPUFilter.setEditable(false);
 		comboGPUFilter.setVisible(true);
 		comboGPUFilter.setBounds(lblGpuFiltering.getX() + lblGpuFiltering.getWidth() + 6, comboGPUDecoding.getY(), comboGPUDecoding.getPreferredSize().width, 16);

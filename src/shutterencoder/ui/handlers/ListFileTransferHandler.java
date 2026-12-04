@@ -47,7 +47,9 @@ public class ListFileTransferHandler extends TransferHandler {
 		for (int i = 0; i < arg1.length; i++)
 		{
 			DataFlavor flavor = arg1[i];
-			if (flavor.equals(DataFlavor.javaFileListFlavor) && Main.inputDeviceIsRunning == false && Main.comboFonctions.getSelectedItem().equals("DVD Rip") == false)
+			if (flavor.equals(DataFlavor.javaFileListFlavor) && Main.inputDeviceIsRunning == false
+			&& Main.comboFonctions.getSelectedItem().equals("DVD Rip") == false
+			&& Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionWeb")) == false)
 			{
 				return true;
 			}
