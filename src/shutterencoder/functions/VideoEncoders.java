@@ -1874,7 +1874,7 @@ public class VideoEncoders extends Main {
 					
 					if (comboAccel.getSelectedItem().equals("Nvidia NVENC"))
 					{
-						return " -qp " + FunctionUtils.setVideoBitrate() + limitedBitrate;
+						return " -rc vbr -cq " + FunctionUtils.setVideoBitrate() + limitedBitrate;
 					}
 					else if (comboAccel.getSelectedItem().equals("AMD AMF Encoder"))
 					{
@@ -1944,9 +1944,13 @@ public class VideoEncoders extends Main {
 				
 				if (lblVBR.getText().equals("CQ"))
 		        {
-					if ("H.266".equals(comboFonctions.getSelectedItem().toString()) || comboAccel.getSelectedItem().equals("Nvidia NVENC"))
+					if ("H.266".equals(comboFonctions.getSelectedItem().toString()))
 					{
 						return " -qp " + FunctionUtils.setVideoBitrate() + limitedBitrate;
+					}
+					else if (comboAccel.getSelectedItem().equals("Nvidia NVENC"))
+					{
+						return " -rc vbr -cq " + FunctionUtils.setVideoBitrate() + limitedBitrate;
 					}
 					else if (comboAccel.getSelectedItem().equals("Intel Quick Sync"))
 					{
@@ -1983,7 +1987,7 @@ public class VideoEncoders extends Main {
 		        {
 					if (comboAccel.getSelectedItem().equals("Nvidia NVENC"))
 					{
-						return " -qp " + FunctionUtils.setVideoBitrate();
+						return " -rc vbr -cq " + FunctionUtils.setVideoBitrate();
 					}
 					else if (comboAccel.getSelectedItem().equals("Intel Quick Sync"))
 					{

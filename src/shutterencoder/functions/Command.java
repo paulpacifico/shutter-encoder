@@ -21,9 +21,11 @@ package shutterencoder.functions;
 
 import java.io.File;
 
+import shutterencoder.functions.settings.InputAndOutput;
 import shutterencoder.functions.utils.FunctionUtils;
 import shutterencoder.library.Exiftool;
 import shutterencoder.library.FFmpeg;
+import shutterencoder.library.FFprobe;
 import shutterencoder.ui.main.Main;
 import shutterencoder.ui.main.UIController;
 import shutterencoder.ui.others.Ftp;
@@ -118,16 +120,19 @@ public class Command extends Main {
 						if (comboFonctions.getEditor().getItem().toString().contains("-passlogfile")) //Passlogfile
 						{
 							String[] passlogfile = comboFonctions.getEditor().getItem().toString().substring(comboFonctions.getEditor().getItem().toString().indexOf("-passlogfile") + 13).split("\"");				
-							cmd =  " " + comboFonctions.getEditor().getItem().toString().replace("ffmpeg", "").replace("-passlogfile " + '"' + passlogfile[1] + '"', "-passlogfile " + '"' + fileOut + '"') + " -y " ;
+							cmd = comboFonctions.getEditor().getItem().toString().replace("ffmpeg", "").replace("-passlogfile " + '"' + passlogfile[1] + '"', "-passlogfile " + '"' + fileOut + '"') + " -y " ;
 						}
 						else
-							cmd =  " " + comboFonctions.getEditor().getItem().toString().replace("exiftool", "").replace("ffmpeg", "");
+							cmd = comboFonctions.getEditor().getItem().toString().replace("exiftool", "").replace("ffmpeg", "");
 						
 						if (comboFonctions.getEditor().getItem().toString().contains("ffmpeg"))
 						{
 							cmd += " -y ";
 							
-							FFmpeg.run(" -i " + '"' + file.toString() + '"' + cmd + '"'  + fileOut + '"');		
+							//InOut	
+							InputAndOutput.getInputAndOutput(VideoPlayerUtils.getFileList(file.toString(), FFprobe.totalLength));
+							
+							FFmpeg.run(InputAndOutput.setInputString(InputAndOutput.inPoint, " -i " + '"' + file.toString() + '"', InputAndOutput.outPoint) + cmd + '"'  + fileOut + '"');		
 							
 							try {
 								FFmpeg.runProcess.join();
@@ -137,7 +142,7 @@ public class Command extends Main {
 							
 					        if (cmd.contains("-pass"))
 		         			{
-					        	FFmpeg.run(" -i " + '"' + file.toString() + '"' + cmd.replace("-pass 1", "-pass 2") + '"'  + fileOut + '"');		
+					        	FFmpeg.run(InputAndOutput.setInputString(InputAndOutput.inPoint, " -i " + '"' + file.toString() + '"', InputAndOutput.outPoint) + cmd.replace("-pass 1", "-pass 2") + '"'  + fileOut + '"');		
 		         			}
 		
 					        try {
@@ -150,7 +155,7 @@ public class Command extends Main {
 						{
 							btnStart.setEnabled(false);
 							
-							Exiftool.run(" -tagsfromfile " + '"'  + file.toString() + '"' + cmd  + " " + '"'  + file.toString() + '"');		
+							Exiftool.run(" -tagsfromfile " + '"'  + file.toString() + '"' + " " + cmd  + " " + '"'  + file.toString() + '"');		
 							
 							do
 							{

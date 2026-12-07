@@ -121,7 +121,7 @@ public class DVDRIP extends Main {
 								
 								FFprobe.Data(VOB);
 								try {
-									FFprobe.processData.join();
+									FFprobe.threadData.join();
 								} catch (InterruptedException er) {
 								    Thread.currentThread().interrupt();
 								}

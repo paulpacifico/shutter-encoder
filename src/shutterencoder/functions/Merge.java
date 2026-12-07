@@ -87,7 +87,7 @@ public class Merge extends Main {
 							
 							FFprobe.Data(list.getElementAt(i));
 							try {
-								FFprobe.processData.join();
+								FFprobe.threadData.join();
 							} catch (InterruptedException er) {
 							    Thread.currentThread().interrupt();
 							}							

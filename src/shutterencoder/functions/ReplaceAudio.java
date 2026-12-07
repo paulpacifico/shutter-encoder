@@ -165,7 +165,7 @@ public class ReplaceAudio extends Main {
 									//Allows to get the shortest file duration
 									FFprobe.Data(list.getElementAt(i));
 									try {
-										FFprobe.processData.join();
+										FFprobe.threadData.join();
 									} catch (InterruptedException er) {
 									    Thread.currentThread().interrupt();
 									}
@@ -204,7 +204,7 @@ public class ReplaceAudio extends Main {
 									//Allows to get the shortest file duration
 									FFprobe.Data(list.getElementAt(i+1));
 									try {
-										FFprobe.processData.join();
+										FFprobe.threadData.join();
 									} catch (InterruptedException er) {
 									    Thread.currentThread().interrupt();
 									}
@@ -272,7 +272,7 @@ public class ReplaceAudio extends Main {
 							{
 								FFprobe.Data(videoFile.toString());
 								try {
-									FFprobe.processData.join();
+									FFprobe.threadData.join();
 								} catch (InterruptedException er) {
 								    Thread.currentThread().interrupt();
 								}
@@ -310,7 +310,7 @@ public class ReplaceAudio extends Main {
 							{
 								FFprobe.Data(videoFile.toString());
 								try {
-									FFprobe.processData.join();
+									FFprobe.threadData.join();
 								} catch (InterruptedException er) {
 								    Thread.currentThread().interrupt();
 								}

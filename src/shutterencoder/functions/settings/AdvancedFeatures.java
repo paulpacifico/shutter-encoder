@@ -461,14 +461,14 @@ public class AdvancedFeatures extends Main {
 		        {
 					if (caseQMax.isSelected())
 					{
-						return " -tune hq" + getNvencQualityOptions();
+						return " -tune 5" + getNvencQualityOptions();
 					}
 					else if (comboAccel.getSelectedItem().equals("AMD AMF Encoder"))
 					{
 						return " -quality quality" + getAmfQualityOptions();
 					}
 					else
-						return " -tune " + Main.comboForceTune.getSelectedItem().toString();
+						return " -tune " + Main.comboForceTune.getSelectedItem().toString().replace("uhq", "5");
 		        }
 				else if (comboAccel.getSelectedItem().equals("Vulkan Video"))
 				{

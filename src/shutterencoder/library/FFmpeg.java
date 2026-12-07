@@ -586,7 +586,7 @@ public class FFmpeg extends Main {
 			}	
 			
 			try {
-				FFprobe.processData.join();
+				FFprobe.threadData.join();
 			} catch (InterruptedException er) {
 			    Thread.currentThread().interrupt();
 			}

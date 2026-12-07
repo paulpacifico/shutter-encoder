@@ -121,7 +121,7 @@ public class VideoInserts extends Main {
 			}
 
 			FFprobe.Data(list.getElementAt(i));
-			joinQuietly(FFprobe.processData);
+			joinQuietly(FFprobe.threadData);
 
 			Clip c = new Clip();
 			c.path = list.getElementAt(i);
@@ -167,7 +167,7 @@ public class VideoInserts extends Main {
 
 		//3. Master analysis (timescale) ---------------------------------------------------
 		FFprobe.FrameData(master.path);
-		joinQuietly(FFprobe.processFrameData);
+		joinQuietly(FFprobe.threadFrameData);
 		String timeBase = String.valueOf(FFprobe.timeBase);
 
 		//4. Output names ------------------------------------------------------------------

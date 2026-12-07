@@ -120,7 +120,7 @@ public class FunctionUtils extends Main {
 		{
 			FFprobe.FrameData(file.toString());	
 			try {
-				FFprobe.processFrameData.join();
+				FFprobe.threadFrameData.join();
 			} catch (InterruptedException e) {
 			    Thread.currentThread().interrupt();
 			}
@@ -159,10 +159,10 @@ public class FunctionUtils extends Main {
 		{
 			FFprobe.Data(file.toString());
 			try {
-				while (FFprobe.processData == null) //Wait for the process to initialize
+				while (FFprobe.threadData == null) //Wait for the process to initialize
 					Thread.sleep(1);
 				
-				FFprobe.processData.join();
+				FFprobe.threadData.join();
 			} catch (InterruptedException e) {
 			    Thread.currentThread().interrupt();
 			}
@@ -593,10 +593,10 @@ public class FunctionUtils extends Main {
 					
 					FFprobe.Data(list.getElementAt(i));
 					try {
-						while (FFprobe.processData == null) //Wait for the process to initialize
+						while (FFprobe.threadData == null) //Wait for the process to initialize
 							Thread.sleep(1);
 						
-						FFprobe.processData.join();
+						FFprobe.threadData.join();
 					} catch (InterruptedException er) {
 					    Thread.currentThread().interrupt();
 					}

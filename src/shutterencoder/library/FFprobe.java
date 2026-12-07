@@ -48,6 +48,7 @@ import shutterencoder.utils.Utils;
 public class FFprobe extends Main {
 	
 	public static Process process;
+	public static Process processGOP;
 	private static StringBuilder getOutputLog;
 	public static boolean isRunning = false;
 	public static boolean calcul = false;
@@ -55,12 +56,12 @@ public class FFprobe extends Main {
 	public static boolean audioOnly = true;
 	public static boolean hasAudio = false;
 	public static boolean attachedPic = false;
-	public static Thread processData;
-	public static Thread processFrameData;
-	public static Thread processVideoLevels;
-	public static Thread processGOP;
-	public static Thread processFindStreams;
-	public static Thread processSetLength;
+	public static Thread threadData;
+	public static Thread threadFrameData;
+	public static Thread threadVideoLevels;
+	public static Thread threadGOP;
+	public static Thread threadFindStreams;
+	public static Thread threadSetLength;
 	public static String analyzedMedia = null;
 	public static String subtitlesCodec = "";
 	public static int subtitleStreams = 0;
@@ -192,7 +193,7 @@ public class FFprobe extends Main {
 			timecode3 = "";
 			timecode4 = "";
 
-			processData = new Thread(new Runnable() {
+			threadData = new Thread(new Runnable() {
 	
 				@Override
 				public void run() {
@@ -662,7 +663,7 @@ public class FFprobe extends Main {
 							
 				}			
 			});
-			processData.start();
+			threadData.start();
 		}		
 	}
 
@@ -691,7 +692,7 @@ public class FFprobe extends Main {
 		FFmpeg.error = false;
 		getOutputLog = new StringBuilder();
 		
-		processFrameData = new Thread(new Runnable()  {
+		threadFrameData = new Thread(new Runnable()  {
 			
 			@Override
 			public void run() {
@@ -903,7 +904,7 @@ public class FFprobe extends Main {
 				
 			}			
 		});
-		processFrameData.start();
+		threadFrameData.start();
 		
 	}
 	
@@ -912,7 +913,7 @@ public class FFprobe extends Main {
 		gopCount = 0;
 		gopSpace = 124;
 				
-		processGOP = new Thread(new Runnable()  {
+		threadGOP = new Thread(new Runnable()  {
 			
 			@Override
 			public void run() {
@@ -943,9 +944,9 @@ public class FFprobe extends Main {
 						} while(GOP.frame == null);
 					}
 					
-					Process process = processFFPROBE.start();
+					processGOP = processFFPROBE.start();
 			         
-			        InputStreamReader isr = new InputStreamReader(process.getInputStream());
+			        InputStreamReader isr = new InputStreamReader(processGOP.getInputStream());
 			        BufferedReader br = new BufferedReader(isr);
 			        String line;
 			        
@@ -959,19 +960,19 @@ public class FFprobe extends Main {
 
 						//Console.consoleFFPROBE.append(line + System.lineSeparator());
 					
-						 if (line == null || intra == 2 || i > 20000 || gopCount > 500 || line.equals("pict_type=?"))
-						 {
+						if (line == null || intra == 2 || i > 20000 || gopCount > 500 || line.equals("pict_type=?"))
+						{
 							isRunning = false;
-				            process.destroy();
+				            processGOP.destroy();
 				            if ((i > 20000 || gopCount > 500) && isGOPWindow)
 				            {
 				            	GOP.frame.dispose();
 				            	JOptionPane.showMessageDialog(frame, Main.language.getProperty("cantAnalyzeGop"), Main.language.getProperty("analyzeError"), JOptionPane.ERROR_MESSAGE);			
 				            }
 				            break;
-						 }
-						 else
-						 {
+						}
+						else
+						{
 							if (line.equals("pict_type=I"))
 							{								
 								intra ++;
@@ -1002,11 +1003,11 @@ public class FFprobe extends Main {
 							    gopCount += 1;
 							 }						   				    
 							 i++;  
-						 }
+						}
 						 
 					} while(line != null);	
 					
-					process.wait();
+					processGOP.wait();
 								
 					} catch (Exception e) {						
 					} finally {
@@ -1017,7 +1018,7 @@ public class FFprobe extends Main {
 			}			
 
 		});	
-		processGOP.start();
+		threadGOP.start();
 	}
 	
 	public static void Keyframes(final String file, double inputTime, boolean getTheNextKey) {
@@ -1026,7 +1027,7 @@ public class FFprobe extends Main {
 		FFmpeg.error = false;	
 		getOutputLog = new StringBuilder();
 				
-		processFrameData = new Thread(new Runnable()  {
+		threadFrameData = new Thread(new Runnable()  {
 			
 			double seekTime = inputTime;
 			
@@ -1114,7 +1115,7 @@ public class FFprobe extends Main {
 				}						
 			}			
 		});	
-		processFrameData.start();
+		threadFrameData.start();
 		
 	}
 	
@@ -1168,12 +1169,12 @@ public class FFprobe extends Main {
 	
 	public static void setLength() {
 
-		if (Utils.loadEncFile != null && Utils.loadEncFile.isAlive() || processSetLength != null && processSetLength.isAlive())
+		if (Utils.loadEncFile != null && Utils.loadEncFile.isAlive() || threadSetLength != null && threadSetLength.isAlive())
 			return;
 		
 		frame.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
 
-		processSetLength = new Thread(new Runnable()  {
+		threadSetLength = new Thread(new Runnable()  {
 			
 			@Override
 			public void run() { 
@@ -1196,7 +1197,7 @@ public class FFprobe extends Main {
 									FFprobe.Data(f.toString());
 									
 									try {
-										processData.join();
+										threadData.join();
 									} catch (InterruptedException e) {
 									    Thread.currentThread().interrupt();
 									}
@@ -1212,7 +1213,7 @@ public class FFprobe extends Main {
 								FFprobe.Data(Main.fileList.getSelectedValue());
 							
 							try {
-								processData.join();
+								threadData.join();
 							} catch (InterruptedException e) {
 							    Thread.currentThread().interrupt();
 							}
@@ -1261,7 +1262,7 @@ public class FFprobe extends Main {
 				}
 			}
 		});
-		processSetLength.start();
+		threadSetLength.start();
 	
 	}
 	
