@@ -1827,18 +1827,17 @@ public class Settings {
 
 							String[] items;
 
-						    if (itemNodes.getLength() > 0) {
-
-						        // New XML format: individual Item elements
+						    if (itemNodes.getLength() > 0)  // New XML format: individual Item elements
+						    {						       
 						        items = new String[itemNodes.getLength()];
 
 						        for (int i = 0; i < itemNodes.getLength(); i++) {
 						            items[i] = itemNodes.item(i).getTextContent();
 						        }
 
-						    } else {
-
-						        // Old XML format: values separated by |
+						    }
+						    else // Old XML format: values separated by |
+						    {
 						        String savedModel = eElement.getElementsByTagName("Model").item(0).getTextContent();
 						        items = savedModel.split("\\|", -1);
 						    }
@@ -1846,11 +1845,9 @@ public class Settings {
 						    // Check whether all saved functions still exist
 						    boolean allFunctionsExist = true;
 
-						    for (int i = 0; i < itemNodes.getLength(); i++) {
-
-						        items[i] = itemNodes.item(i).getTextContent();
-
-						        if (Main.functionsList.contains(items[i]) == false)
+						    for (String item : items)
+						    {
+						        if (Main.functionsList.contains(item) == false)
 						        {
 						            allFunctionsExist = false;
 						            break;
