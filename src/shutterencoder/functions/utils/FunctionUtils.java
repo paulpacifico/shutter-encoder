@@ -1664,7 +1664,7 @@ public class FunctionUtils extends Main {
 
 								if (autoEmbed == false)
 								{
-									if (caseAddSubtitles.isSelected())
+									if (caseAddSubtitles.isSelected() && VideoPlayerUI.isPiping == false)
 									{
 										JOptionPane.showMessageDialog(frame,
 												Main.language.getProperty("previewNotAvailable"),
@@ -1736,7 +1736,7 @@ public class FunctionUtils extends Main {
 
 							if (autoEmbed == false)
 							{
-								if (caseAddSubtitles.isSelected())
+								if (caseAddSubtitles.isSelected() && VideoPlayerUI.isPiping == false)
 								{
 									JOptionPane.showMessageDialog(frame,
 											Main.language.getProperty("previewNotAvailable"),
