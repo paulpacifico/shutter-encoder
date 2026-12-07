@@ -286,6 +286,9 @@ public class SubtitlesTimeline {
 				VideoPlayerUtils.waveform = null;
 				
 				VideoPlayerUtils.generateWaveform(true);
+				
+				Dimension dim = Toolkit.getDefaultToolkit().getScreenSize();
+	    		Main.frame.setLocation(Main.frame.getLocation().x , dim.height/2 - Main.frame.getHeight()/2);
 			}
 
 			@Override

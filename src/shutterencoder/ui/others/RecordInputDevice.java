@@ -484,7 +484,7 @@ public class RecordInputDevice {
 										
 					FFprobe.Data("Capture.input.device");	
 					try {
-						FFprobe.processData.join();
+						FFprobe.threadData.join();
 					} catch (InterruptedException er) {
 					    Thread.currentThread().interrupt();
 					}

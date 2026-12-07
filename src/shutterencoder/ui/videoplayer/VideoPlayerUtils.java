@@ -170,10 +170,10 @@ public class VideoPlayerUtils extends VideoPlayerCore {
 							if (FFprobe.isRunning)
 							{								
 								try {
-									while (FFprobe.processData == null) //Wait for the process to initialize
+									while (FFprobe.threadData == null) //Wait for the process to initialize
 										Thread.sleep(1);
 									
-									FFprobe.processData.join();
+									FFprobe.threadData.join();
 								} catch (InterruptedException er) {
 								    Thread.currentThread().interrupt();
 								}
@@ -293,10 +293,10 @@ public class VideoPlayerUtils extends VideoPlayerCore {
 									
 									if (FFprobe.gopCount > 2)
 									{										
-										FFprobe.process.destroyForcibly();
+										FFprobe.processGOP.destroyForcibly();
 										break;
 									}
-								} while (FFprobe.processGOP.isAlive());								
+								} while (FFprobe.threadGOP.isAlive());								
 							}
 							
 							//Jump on key frames only

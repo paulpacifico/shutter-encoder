@@ -84,6 +84,7 @@ import javax.swing.event.ChangeListener;
 
 import com.formdev.flatlaf.extras.FlatSVGIcon;
 
+import shutterencoder.functions.settings.ImageSequence;
 import shutterencoder.functions.settings.InputAndOutput;
 import shutterencoder.functions.settings.Timecode;
 import shutterencoder.library.FFprobe;
@@ -142,7 +143,7 @@ public class VideoPlayerUI {
 	public static JTextField splitValue;
 	private static JLabel lblSplitSec;
 	public static JButton btnPrevious;
-	public static boolean previousFrame = false;
+	public static boolean previousFrame = false;	
 	public static JButton btnNext;
 	public static JButton btnStop;
 	public static JButton btnPlay;
@@ -504,7 +505,7 @@ public class VideoPlayerUI {
 					btnPlay.doClick();
 				}
 
-				if (Main.shift)
+				if (e.isShiftDown())
 				{				
 					int key = e.getKeyCode();
 
@@ -575,7 +576,7 @@ public class VideoPlayerUI {
 					
 					if (e.getKeyCode() == KeyEvent.VK_I)
 					{
-						if (Main.shift)
+						if (e.isShiftDown())
 						{						
 							btnGoToIn.doClick();
 						}
@@ -587,7 +588,7 @@ public class VideoPlayerUI {
 										
 					if (e.getKeyCode() == KeyEvent.VK_O)
 					{
-						if (Main.shift)
+						if (e.isShiftDown())
 						{
 							btnGoToOut.doClick();
 						}
@@ -640,7 +641,7 @@ public class VideoPlayerUI {
 				{					
 					if (e.getKeyCode() == KeyEvent.VK_LEFT)
 					{					
-						if (Main.shift)
+						if (e.isShiftDown())
 						{
 							previousFrame = true;
 							
@@ -674,7 +675,7 @@ public class VideoPlayerUI {
 					
 					if (e.getKeyCode() == KeyEvent.VK_RIGHT)
 					{						
-						if (Main.shift)
+						if (e.isShiftDown())
 						{
 							previousFrame = true;
 
@@ -845,7 +846,14 @@ public class VideoPlayerUI {
 			btnGoToOut.setVisible(false);
 			btnEdit.setVisible(false);
 			btnReset.setVisible(false);
-			panelForButtons.setVisible(false);
+			
+			if (ImageSequence.caseEnableSequence.isSelected() && enable)
+			{
+				panelForButtons.setVisible(true);
+			}
+			else
+				panelForButtons.setVisible(false);
+			
 			caseApplyCutToAll.setVisible(false);
 			caseInternalTc.setVisible(false);
 			caseShowThumbnails.setVisible(false);
@@ -1106,7 +1114,7 @@ public class VideoPlayerUI {
 									
 									FFprobe.Keyframes(VideoPlayerCore.videoPath, (VideoPlayerCore.playerCurrentFrame - 2) * inputFramerateMS, false);
 									try {
-										FFprobe.processFrameData.join();
+										FFprobe.threadFrameData.join();
 									} catch (InterruptedException er) {
 									    Thread.currentThread().interrupt();
 									}
@@ -1206,7 +1214,7 @@ public class VideoPlayerUI {
 						
 						FFprobe.Keyframes(VideoPlayerCore.videoPath, (VideoPlayerCore.playerCurrentFrame + 1) * inputFramerateMS, true);
 						try {
-							FFprobe.processFrameData.join();
+							FFprobe.threadFrameData.join();
 						} catch (InterruptedException er) {
 						    Thread.currentThread().interrupt();
 						}
@@ -1251,7 +1259,7 @@ public class VideoPlayerUI {
 					    Thread.currentThread().interrupt();
 					}	
 				}
-
+				
 				if (btnPlay.getName().equals("pause"))
 				{
 					VideoPlayerCore.playerPause();					
@@ -1411,6 +1419,12 @@ public class VideoPlayerUI {
 					else
 						VideoPlayerUtils.updateGrpIn(VideoPlayerCore.playerCurrentFrame);
 					
+					//In placed after Out: move Out to the end instead of leaving an empty (all dark) range
+					if (VideoPlayerMultiCuts.cutSegments.isEmpty() && markInFrame() >= markOutFrame())
+					{
+						VideoPlayerUtils.updateGrpOut(totalFrames);
+					}
+					
 					if (VideoPlayerMultiCuts.cutSegments.isEmpty() == false) //Trigger the correct marker inside setMarkers()
 					{
 						VideoPlayerCore.dragSegmentIndex = VideoPlayerCore.activeSegmentIndex;
@@ -1540,6 +1554,12 @@ public class VideoPlayerUI {
 					}
 					else
 						VideoPlayerUtils.updateGrpOut(VideoPlayerCore.playerCurrentFrame + 1);	
+					
+					//Out placed before In: move In to the start instead of leaving an empty (all dark) range
+					if (VideoPlayerMultiCuts.cutSegments.isEmpty() && markOutFrame() <= markInFrame())
+					{
+						VideoPlayerUtils.updateGrpIn(0);
+					}
 					
 					if (VideoPlayerMultiCuts.cutSegments.isEmpty() == false) //Trigger the correct marker inside setMarkers()
 					{
@@ -2586,7 +2606,8 @@ public class VideoPlayerUI {
 								double inputTime = VideoPlayerCore.bufferCurrentFrame > 0 ? VideoPlayerCore.bufferCurrentFrame - 1: VideoPlayerCore.playerCurrentFrame;
 								double value = (double) totalFrames * cursorWaveform.getLocation().x / waveformContainer.getSize().width;
 									
-								if (inputTime != Math.floor(value))
+								double target = Math.floor(Timecode.getNTSCtimecode(value));
+								if (inputTime != target && mouseIsPressed)
 								{
 									if (VideoPlayerCore.bufferIsReadingFrames)
 									{
@@ -3117,6 +3138,14 @@ public class VideoPlayerUI {
 		Main.frame.getContentPane().add(thumbnails);
 	}
 	
+	private static long markInFrame() {
+		try {
+			return (Long.parseLong(caseInH.getText()) * 3600 + Long.parseLong(caseInM.getText()) * 60 + Long.parseLong(caseInS.getText())) * 1000L + Long.parseLong(caseInF.getText());
+		} catch (Exception e) {
+			return 0;
+		}
+	}
+	
 	private void grpIn(){
 				
 		caseInH = new JTextField();
@@ -3518,6 +3547,14 @@ public class VideoPlayerUI {
 			
 		});
 	
+	}
+	
+	private static long markOutFrame() {
+		try {
+			return (Long.parseLong(caseOutH.getText()) * 3600 + Long.parseLong(caseOutM.getText()) * 60 + Long.parseLong(caseOutS.getText())) * 1000L + Long.parseLong(caseOutF.getText());
+		} catch (Exception e) {
+			return Long.MAX_VALUE;
+		}
 	}
 	
 	private void grpOut(){
@@ -4013,7 +4050,7 @@ public class VideoPlayerUI {
 				{
 					FFprobe.Data(VideoPlayerCore.videoPath);
 					try {
-						FFprobe.processData.join();
+						FFprobe.threadData.join();
 					} catch (InterruptedException er) {
 					    Thread.currentThread().interrupt();
 					}							
@@ -4204,7 +4241,7 @@ public class VideoPlayerUI {
 			if (fileDuration <= 40 && Main.caseEnableSequence.isSelected() == false || isPiping || Main.inputDeviceIsRunning) //Image
 			{			
 				y = Main.frame.getHeight() / 2 - player.getHeight() / 2;
-			}
+			}			
 			
 			if (fullscreenPlayer)
 			{
@@ -4364,9 +4401,9 @@ public class VideoPlayerUI {
 			btnEdit.setBounds(btnGoToOut.getLocation().x + btnGoToOut.getSize().width + 4, btnGoToOut.getLocation().y, 22, 21);
 			btnReset.setBounds(btnGoToIn.getLocation().x - 22 - 4, btnGoToIn.getLocation().y, 22, 21);
 			
-			if (Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionSubtitles")))
+			if (Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionSubtitles")) || ImageSequence.caseEnableSequence.isSelected())
 			{
-				panelForButtons.setBounds(btnPlay.getX() + 2, btnPlay.getY(), (btnStop.getX() + btnStop.getWidth()) - btnPlay.getX() - 4, 21);
+				panelForButtons.setBounds(btnPlay.getX(), btnPlay.getY(), (btnStop.getX() + btnStop.getWidth()) - btnPlay.getX(), 21);			
 			}
 			else
 				panelForButtons.setBounds(btnReset.getX() - 4, btnPlay.getY(), (btnEdit.getX() + btnEdit.getWidth()) - btnReset.getX() + 8, 21);

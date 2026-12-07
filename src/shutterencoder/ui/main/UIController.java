@@ -814,7 +814,7 @@ public class UIController extends Main {
 	public static void changeSections(final boolean anim) {
 		
 		String function = comboFonctions.getSelectedItem().toString();
-		
+
 		//Allows to load this method only once
 		if (Utils.loadEncFile != null && Utils.loadEncFile.isAlive())
 		{
@@ -855,7 +855,8 @@ public class UIController extends Main {
 		|| language.getProperty("functionBlackDetection").equals(function)
 		|| language.getProperty("functionOfflineDetection").equals(function)
 		|| "VMAF".equals(function)
-		|| "DV".equals(function))
+		|| "DV".equals(function)
+		|| comboFonctions.getEditor().getItem().toString().contains("ffmpeg"))
 		{
 			noSections = true;
 			noVideoPlayer = false;
@@ -4000,7 +4001,7 @@ public class UIController extends Main {
 					}			
 				}
 				else //ComboFonctions is empty
-				{			
+				{	
 					grpResolution.setVisible(false);
 					grpBitrate.setVisible(false);
 					grpSetTimecode.setVisible(false);

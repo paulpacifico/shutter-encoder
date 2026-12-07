@@ -73,14 +73,14 @@ public class HardwareListener extends Main {
 
 						if (VideoPlayerUI.fullscreenPlayer)
 						{
-							 boolean isPlaying = VideoPlayerCore.playerIsPlaying();
+							boolean isPlaying = VideoPlayerCore.playerIsPlaying();
 							
 							if (ke.getKeyCode() == KeyEvent.VK_K || ke.getKeyCode() == KeyEvent.VK_SPACE) {
 								ke.consume();
 								VideoPlayerUI.btnPlay.doClick();
 							}
 							
-							if (Main.shift)
+							if (ke.isShiftDown())
 							{				
 								int key = ke.getKeyCode();
 
@@ -118,7 +118,7 @@ public class HardwareListener extends Main {
 							}
 
 							if (ke.getKeyCode() == KeyEvent.VK_I) {
-								if (shift) {
+								if (ke.isShiftDown()) {
 									VideoPlayerUI.btnGoToIn.doClick();
 								} else {
 									VideoPlayerUI.btnMarkIn.doClick();
@@ -126,7 +126,7 @@ public class HardwareListener extends Main {
 							}
 
 							if (ke.getKeyCode() == KeyEvent.VK_O) {
-								if (shift) {
+								if (ke.isShiftDown()) {
 									VideoPlayerUI.btnGoToOut.doClick();
 								} else {
 									VideoPlayerUI.btnMarkOut.doClick();
@@ -197,7 +197,7 @@ public class HardwareListener extends Main {
 							
 							if (ke.getKeyCode() == KeyEvent.VK_LEFT)
 							{					
-								if (Main.shift)
+								if (ke.isShiftDown())
 								{
 									VideoPlayerUI.previousFrame = true;
 
@@ -229,7 +229,7 @@ public class HardwareListener extends Main {
 							
 							if (ke.getKeyCode() == KeyEvent.VK_RIGHT)
 							{						
-								if (Main.shift)
+								if (ke.isShiftDown())
 								{
 									VideoPlayerUI.previousFrame = true;
 

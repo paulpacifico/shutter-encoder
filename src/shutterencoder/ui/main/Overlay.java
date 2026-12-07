@@ -2001,7 +2001,7 @@ public class Overlay extends Main {
 						FFprobe.analyzedMedia = null;
 						FFprobe.Data(VideoPlayerCore.videoPath);
 						try {
-							FFprobe.processData.join();
+							FFprobe.threadData.join();
 						} catch (InterruptedException er) {
 						    Thread.currentThread().interrupt();
 						}

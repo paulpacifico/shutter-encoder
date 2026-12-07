@@ -19,14 +19,10 @@
 
 package shutterencoder.ui.main;
 
-import java.awt.Toolkit;
-import java.awt.AWTEvent;
 import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Font;
 import java.awt.MouseInfo;
-import java.awt.Point;
-import java.awt.Rectangle;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.ComponentAdapter;
@@ -36,7 +32,6 @@ import java.awt.event.KeyListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
-import java.awt.event.MouseMotionAdapter;
 import java.awt.event.MouseMotionListener;
 
 import javax.swing.DefaultComboBoxModel;
@@ -60,11 +55,6 @@ import shutterencoder.ui.videoplayer.VideoPlayerUtils;
 import shutterencoder.utils.Utils;
 
 public class StatusBar extends Main {
-
-	private static Point dragStart;
-	private static Point lastDragPoint;
-	private static Rectangle initialBounds;
-	private static int resizeDirection;
 	
 	public static void statusBar() {
 
@@ -76,127 +66,99 @@ public class StatusBar extends Main {
 		statusBar.setBorder(new MatteBorder(1, 0, 0, 0, new Color(45, 45, 45)));
 		statusBar.setBounds(0, frame.getHeight() - 23, extendedWidth, 22);
 
-		statusBar.addMouseListener(new MouseAdapter() {
-		
-		    @Override
-		    public void mousePressed(MouseEvent e) {
-		
-		        dragStart = e.getLocationOnScreen();
-		        lastDragPoint = new Point(dragStart);
-		        initialBounds = frame.getBounds();
-		
-		        resizeDirection = statusBar.getCursor().getType();
-		
-		        windowDrag = true;
-		    }
-				
-		});
-		
-		statusBar.addMouseMotionListener(new MouseMotionAdapter() {
-		
-		    @Override
-		    public void mouseMoved(MouseEvent e) {
-		    	
-		    	if (MouseInfo.getPointerInfo().getLocation().x - frame.getLocation().x > frame.getSize().width - 20)
-		    	{
+		statusBar.addMouseListener(new MouseListener() {
+
+			@Override
+			public void mouseClicked(MouseEvent arg0) {
+			}
+
+			@Override
+			public void mouseEntered(MouseEvent arg0) {
+
+				if (MouseInfo.getPointerInfo().getLocation().x - frame.getLocation().x > frame.getSize().width - 20)
+				{
 					frame.setCursor(Cursor.getPredefinedCursor(Cursor.SE_RESIZE_CURSOR));
 				}
-		    	else if (MouseInfo.getPointerInfo().getLocation().x < frame.getX() + 20)
-		    	{
-					frame.setCursor(Cursor.getPredefinedCursor(Cursor.SW_RESIZE_CURSOR));
+				else if ((MouseInfo.getPointerInfo().getLocation().y - frame.getLocation().y) > frame.getSize().height - 20)
+				{
+					frame.setCursor(Cursor.getPredefinedCursor(Cursor.S_RESIZE_CURSOR));
 				}
-		    	else if ((MouseInfo.getPointerInfo().getLocation().y - frame.getLocation().y) > frame.getSize().height - 20)
-		    	{
-		    		frame.setCursor(Cursor.getPredefinedCursor(Cursor.S_RESIZE_CURSOR));
+			}
+
+			@Override
+			public void mouseExited(MouseEvent arg0) {
+
+				if (windowDrag == false)
+					frame.setCursor(Cursor.getPredefinedCursor(Cursor.DEFAULT_CURSOR));
+			}
+
+			@Override
+			public void mousePressed(MouseEvent e) {
+				windowDrag = true;
+			}
+
+			@Override
+			public void mouseReleased(MouseEvent e) {
+
+				if (VideoPlayerCore.setTime != null && VideoPlayerUI.isPiping == false)
+				{
+					VideoPlayerCore.playerSetTime(VideoPlayerCore.playerCurrentFrame); // Use VideoPlayer.resizeAll and reload
 				}
-		    	else
-		    	{
+
+				windowDrag = false;
+
+				// IMPORTANT
+				if (FFprobe.totalLength <= 40 && VideoPlayerUtils.preview != null)
+				{
+					VideoPlayerUtils.preview = null;
+				}
+
+				UIController.resizeAll(frame.getWidth(), 0);
+			}
+
+		});
+
+		statusBar.addMouseMotionListener(new MouseMotionListener() {
+
+			@Override
+			public void mouseDragged(MouseEvent e) {
+
+				int i = e.getY() - 10;
+
+				if (frame.getSize().getHeight() + i < 650)
+					i = 0;
+
+				int width = frame.getWidth();
+				if (frame.getCursor().equals(Cursor.getPredefinedCursor(Cursor.S_RESIZE_CURSOR)) == false)
+				{
+					width = e.getX() + 10;
+				}
+				
+				if (windowDrag)
+					UIController.resizeAll(width, i);			
+
+			}
+
+			@Override
+			public void mouseMoved(MouseEvent e) {
+
+				if (MouseInfo.getPointerInfo().getLocation().x - frame.getLocation().x > frame.getSize().width - 20)
+				{
+					frame.setCursor(Cursor.getPredefinedCursor(Cursor.SE_RESIZE_CURSOR));
+				}
+				else if ((MouseInfo.getPointerInfo().getLocation().y - frame.getLocation().y) > frame.getSize().height - 20)
+				{
+					frame.setCursor(Cursor.getPredefinedCursor(Cursor.S_RESIZE_CURSOR));
+				}
+				else
+				{
 					if (windowDrag == false && frame.getCursor().equals(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR)) == false)
 					{
 						frame.setCursor(Cursor.getPredefinedCursor(Cursor.DEFAULT_CURSOR));
 					}
 				}
-		    }
-		
-		    @Override
-		    public void mouseDragged(MouseEvent e) {
-		
-		        if (!windowDrag || dragStart == null)
-		            return;
-		        
-		        Point mouse = e.getLocationOnScreen();
-		        Point barLocation = statusBar.getLocationOnScreen();
-
-		        int dx = mouse.x - dragStart.x;
-		        int dy = mouse.y - lastDragPoint.y;
-
-		        boolean belowStatusBarTop = mouse.y >= barLocation.y + statusBar.getHeight();
-
-	        	if (dy > 0 && !belowStatusBarTop) {
-	        	    dy = 0;
-	        	}
-		
-		        int width = initialBounds.width;
-		
-		        boolean southWest = resizeDirection == Cursor.SW_RESIZE_CURSOR;
-		        boolean southEast = resizeDirection == Cursor.SE_RESIZE_CURSOR;
-		        boolean south = resizeDirection == Cursor.S_RESIZE_CURSOR;
-		
-		        if (southWest) {
-		            width -= dx;
-		        }
-		        else if (southEast) {
-		            width += dx;
-		        }
-		        else if (south) {
-		            width = frame.getWidth();
-		        }
-		
-		        // Preserve the original right edge when resizing SW
-		        int rightEdge = initialBounds.x + initialBounds.width;
-		
-		        UIController.resizeAll(width, dy);
-		
-		        if (southWest)
-		            frame.setLocation(rightEdge - frame.getWidth(), initialBounds.y);		       
-		
-		        lastDragPoint = mouse;
-		    }
+			}
 		});
-
-		Toolkit.getDefaultToolkit().addAWTEventListener(event -> {
-			
-		        if (event instanceof MouseEvent)
-		        {
-		            MouseEvent e = (MouseEvent) event;
-
-		            if (e.getID() == MouseEvent.MOUSE_RELEASED && windowDrag)
-		            {		            	
-		                windowDrag = false;
-
-		                dragStart = null;
-		                lastDragPoint = null;
-		                initialBounds = null;
-
-		                if (VideoPlayerCore.setTime != null && !VideoPlayerUI.isPiping)
-				        {		
-				            VideoPlayerCore.playerSetTime(VideoPlayerCore.playerCurrentFrame);
-				        }
-				        
-				        windowDrag = false;
-
-				        // IMPORTANT
-				        if (FFprobe.totalLength <= 40 && VideoPlayerUtils.preview != null)
-				        {
-				            VideoPlayerUtils.preview = null;
-				        }
-				
-				        UIController.resizeAll(frame.getWidth(), 0);
-		            }
-		        }
-		    },
-		    AWTEvent.MOUSE_EVENT_MASK
-		);
 		
 		lblBy = new JLabel(language.getProperty("lblCrParPaul"));
 		lblBy.setFont(new Font(mainFont, Font.PLAIN, 12));
@@ -495,21 +457,19 @@ public class StatusBar extends Main {
 						FFprobe.setLength();
 					}
 					
-					if (lblVBR.getText().equals("CQ") && comboFonctions.getSelectedItem().toString().equals("AV1"))
+					String[] values = new String[257];					
+					if (comboFonctions.getSelectedItem().toString().equals("AV1")
+					&& comboAccel.getSelectedItem().equals("Nvidia NVENC") == false
+					&& (System.getProperty("os.name").contains("Windows") || comboAccel.getSelectedItem().equals("VAAPI")))
 					{
-						String[] values = new String[257];					
-						if ((System.getProperty("os.name").contains("Windows") || comboAccel.getSelectedItem().equals("VAAPI"))
-						&& debitVideo.getItemCount() != 257)
-						{
-							values[0] = language.getProperty("lblBest");
-							for (int i = 1; i < 256; i++) {
-								values[i] = String.valueOf(i);
-							}
-							values[256] = language.getProperty("lblWorst");
-							
-							debitVideo.setModel(new DefaultComboBoxModel<String>(values));
-							debitVideo.setSelectedIndex(127);
+						values[0] = language.getProperty("lblBest");
+						for (int i = 1; i < 256; i++) {
+							values[i] = String.valueOf(i);
 						}
+						values[256] = language.getProperty("lblWorst");
+						
+						debitVideo.setModel(new DefaultComboBoxModel<String>(values));
+						debitVideo.setSelectedIndex(127);
 					}
 
 					caseAlpha.setEnabled(true);

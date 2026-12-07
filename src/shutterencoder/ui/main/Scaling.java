@@ -394,7 +394,7 @@ public class Scaling extends Main {
 						// Analyse
 						FFprobe.Data(list.firstElement().toString());
 						try {
-							FFprobe.processData.join();
+							FFprobe.threadData.join();
 						} catch (InterruptedException er) {
 						    Thread.currentThread().interrupt();
 						}
@@ -477,7 +477,7 @@ public class Scaling extends Main {
 					// Analyse
 					FFprobe.Data(file.toString());
 					try {
-						FFprobe.processData.join();
+						FFprobe.threadData.join();
 					} catch (InterruptedException er) {
 					    Thread.currentThread().interrupt();
 					}

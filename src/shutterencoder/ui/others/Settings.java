@@ -1821,21 +1821,54 @@ public class Settings {
 						//Manage functions values					
 						if (eElement.getElementsByTagName("Name").item(0).getFirstChild().getTextContent().equals("comboFonctions"))
 						{											
-							String[] items = eElement.getElementsByTagName("Model").item(0).getFirstChild().getTextContent().split("\\|");
-							int savedItemCount = Integer.valueOf(eElement.getElementsByTagName("ItemsCount").item(0).getFirstChild().getTextContent());
-														
-							if (Main.functionsList.size() == savedItemCount)
-							{
-								Main.comboFonctions.setModel(new DefaultComboBoxModel(items));
-								Main.comboFonctions.setSelectedItem("");
-								
-								ManageFunctions.selectedFunctions = items;
-								
-								if (Main.functionsList.size() != items.length)
-								{						
-									ManageFunctions.selectAll.setSelected(false);
-								}
-							}
+							NodeList itemNodes = eElement.getElementsByTagName("Item");
+							
+							int savedItemCount = Integer.valueOf(eElement.getElementsByTagName("ItemsCount").item(0).getTextContent());
+
+							String[] items;
+
+						    if (itemNodes.getLength() > 0) {
+
+						        // New XML format: individual Item elements
+						        items = new String[itemNodes.getLength()];
+
+						        for (int i = 0; i < itemNodes.getLength(); i++) {
+						            items[i] = itemNodes.item(i).getTextContent();
+						        }
+
+						    } else {
+
+						        // Old XML format: values separated by |
+						        String savedModel = eElement.getElementsByTagName("Model").item(0).getTextContent();
+						        items = savedModel.split("\\|", -1);
+						    }
+
+						    // Check whether all saved functions still exist
+						    boolean allFunctionsExist = true;
+
+						    for (int i = 0; i < itemNodes.getLength(); i++) {
+
+						        items[i] = itemNodes.item(i).getTextContent();
+
+						        if (Main.functionsList.contains(items[i]) == false)
+						        {
+						            allFunctionsExist = false;
+						            break;
+						        }
+						    }
+
+						    if (Main.functionsList.size() == savedItemCount && allFunctionsExist) //Only load the saved model in these conditions
+						    {
+						        Main.comboFonctions.setModel(new DefaultComboBoxModel(items));
+
+						        Main.comboFonctions.setSelectedItem("");
+
+						        ManageFunctions.selectedFunctions = items;
+
+						        if (Main.functionsList.size() != items.length) {
+						            ManageFunctions.selectAll.setSelected(false);
+						        }
+						    }
 						}
 					}
 				}		
@@ -2755,14 +2788,17 @@ public class Settings {
 				
 				//Model
 				ComboBoxModel<?> model = Main.comboFonctions.getModel();
-				StringBuilder items = new StringBuilder();
-				for (int i = 0; i < model.getSize(); i++) {
-				    if (i > 0) items.append("|");
-				    items.append(model.getElementAt(i).toString());
+
+				Element cModel = document.createElement("Model");
+
+				for (int i = 0; i < model.getSize(); i++)
+				{
+				    Element item = document.createElement("Item");
+				    item.appendChild(document.createTextNode(model.getElementAt(i).toString()));
+				    cModel.appendChild(item);
 				}
-				cValue = document.createElement("Model");
-				cValue.appendChild(document.createTextNode(items.toString()));
-				component.appendChild(cValue);
+
+				component.appendChild(cModel);
 				
 				//Count
 				cValue = document.createElement("ItemsCount");

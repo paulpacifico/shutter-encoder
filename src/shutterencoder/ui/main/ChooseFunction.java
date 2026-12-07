@@ -471,7 +471,10 @@ public class ChooseFunction extends Main {
 					FFmpeg.previousElapsedTime = 0;
 
 					if (btnStart.getText().equals(language.getProperty("btnAddToRender")))
+					{
 						RenderQueue.btnStartRender.setEnabled(true);
+						Main.doNotLoadImage = false;
+					}
 
 					// Command directe FFMPEG
 					if (comboFonctions.getEditor().getItem().toString().contains("ffmpeg")) {

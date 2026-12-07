@@ -376,7 +376,7 @@ public class ChooseFiles extends Main {
 			public void actionPerformed(ActionEvent e) {
 
 				try {
-					FFprobe.processData.join();
+					FFprobe.threadData.join();
 				} catch (InterruptedException er) {
 				    Thread.currentThread().interrupt();
 				}
@@ -426,7 +426,7 @@ public class ChooseFiles extends Main {
 					
 					FFprobe.Data(file);					
 					try {
-						FFprobe.processData.join();
+						FFprobe.threadData.join();
 					} catch (InterruptedException er) {
 					    Thread.currentThread().interrupt();
 					}
@@ -445,7 +445,7 @@ public class ChooseFiles extends Main {
 					
 					FFprobe.Data(VideoPlayerCore.videoPath);
 					try {
-						FFprobe.processData.join();
+						FFprobe.threadData.join();
 					} catch (InterruptedException er) {
 					    Thread.currentThread().interrupt();
 					}
@@ -496,7 +496,7 @@ public class ChooseFiles extends Main {
 					
 					FFprobe.Data(file);					
 					try {
-						FFprobe.processData.join();
+						FFprobe.threadData.join();
 					} catch (InterruptedException er) {
 					    Thread.currentThread().interrupt();
 					}
@@ -648,7 +648,7 @@ public class ChooseFiles extends Main {
 					
 					FFprobe.Data(VideoPlayerCore.videoPath);
 					try {
-						FFprobe.processData.join();
+						FFprobe.threadData.join();
 					} catch (InterruptedException er) {
 					    Thread.currentThread().interrupt();
 					}

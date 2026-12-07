@@ -95,7 +95,7 @@ public class GOP {
 		
 		FFprobe.AnalyzeGOP(fichier.toString(), true);
 		try {
-			FFprobe.processGOP.join();
+			FFprobe.threadGOP.join();
 		} catch (InterruptedException er) {
 		    Thread.currentThread().interrupt();
 		}

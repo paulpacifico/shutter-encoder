@@ -348,7 +348,7 @@ public class VideoPlayerOverlay extends Main {
 					if (FFprobe.isRunning)
 					{
 						try {
-							FFprobe.processData.join();
+							FFprobe.threadData.join();
 						} catch (InterruptedException er) {
 						    Thread.currentThread().interrupt();
 						}
@@ -365,7 +365,7 @@ public class VideoPlayerOverlay extends Main {
 					{
 						FFprobe.Data(Main.logoFile);					
 						try {
-							FFprobe.processData.join();
+							FFprobe.threadData.join();
 						} catch (InterruptedException er) {
 						    Thread.currentThread().interrupt();
 						}

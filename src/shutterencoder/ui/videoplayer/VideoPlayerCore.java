@@ -221,7 +221,7 @@ public class VideoPlayerCore extends VideoPlayerUI {
 							long startTime = System.nanoTime() + (int) ((double) inputFramerateMS * 1000000);
 							
 							if (playerLoop)
-							{			
+							{
 								try {
 													 				        		
 						    		//Read 1 video frame	
@@ -240,7 +240,7 @@ public class VideoPlayerCore extends VideoPlayerUI {
 											else
 												readFrame(videoInputStream, player.getWidth(), player.getHeight(), false);															
 										}
-										
+																				
 										playerRepaint();
 								    	fps ++;	
 									}
@@ -249,11 +249,11 @@ public class VideoPlayerCore extends VideoPlayerUI {
 									{
 										updateCurrentFrame();
 									}
-									else if (playerCurrentFrame < totalFrames - 1 || mouseIsPressed || frameControl) //The first condition stop playerCurrentFrame being updated if the max duration is reached
+									else if (mouseIsPressed || frameControl) //The first condition stop playerCurrentFrame being updated if the max duration is reached
 									{
-										playerCurrentFrame = inputTime;															
+										playerCurrentFrame = inputTime;
 									}
-																
+									
 								} catch (Exception e) {}
 								finally {
 	
@@ -670,7 +670,7 @@ public class VideoPlayerCore extends VideoPlayerUI {
 	
 	public static boolean playerIsPlaying() {
 
-		if (btnPlay.getName().equals("pause"))
+		if (btnPlay.getName() != null && btnPlay.getName().equals("pause"))
 		{
 			return true;
 		}
@@ -1145,12 +1145,12 @@ public class VideoPlayerCore extends VideoPlayerUI {
 
 			String gpuDecoding = "";
 			if (Main.comboGPUDecoding.getSelectedItem().toString().equals(Main.language.getProperty("aucun")) == false
-			&& mouseIsPressed == false && previousFrame == false
+			&& ((mouseIsPressed == false && previousFrame == false) || allowGPUSeeking()) //mouse seeking for heavy videos: NVDEC seeks 4K HEVC ~2x faster than the CPU
 			&& Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionSubtitles")) == false)
 			{
 				gpuDecoding = LibraryUtils.setGPUDevice(setFilter(false, false));
 			}
-
+			
 			String extension = videoPath.substring(videoPath.lastIndexOf("."));	
 					
 			int framesToSkip = (int) ((double) inputTime - playerCurrentFrame);
@@ -1405,10 +1405,15 @@ public class VideoPlayerCore extends VideoPlayerUI {
 		else
 			playerCurrentFrame += 1;
 	}
-	        
+	     
+	/** 1440p and above: seeking is much faster with full GPU decoding + scaling than on the CPU. */
+	protected static boolean allowGPUSeeking() {
+		return FFprobe.audioOnly == false && (FFprobe.imageWidth >= 2560 || FFprobe.imageHeight >= 1440);
+	}
+	
 	protected static String setFilter(boolean noGPU, boolean noDeinterlacing) {
 				
-		if (Settings.btnPreviewOutput.isSelected() || mouseIsPressed || previousFrame)
+		if (Settings.btnPreviewOutput.isSelected() || ((mouseIsPressed || previousFrame) && allowGPUSeeking() == false))
 		{
 			noGPU = true;
 		}

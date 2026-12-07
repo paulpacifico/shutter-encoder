@@ -755,7 +755,7 @@ import javax.swing.JScrollPane;
 						// Analyse des données					 
 						 FFprobe.Data(file.toString());						 
 						 try {
-							FFprobe.processData.join();
+							FFprobe.threadData.join();
 						 } catch (InterruptedException er) {
 						    Thread.currentThread().interrupt();
 						 }

@@ -360,9 +360,17 @@ public class Utils extends Main {
 						}
 					}
 				}
-				else 
+				else //Windows
 				{
-					if (oldDocumentsPath.exists()) //old path
+					String appData = System.getenv("APPDATA");
+					
+					//C:\Users\<username>\AppData\Roaming\Shutter Encoder\settings.xml
+					if (appData != null && new File(appData + "/Shutter Encoder").exists())
+					{
+						Main.documents = new File(appData + "/Shutter Encoder");
+						Main.settingsXML = new File(Main.documents + "/settings.xml");;
+					}
+					else if (oldDocumentsPath.exists()) //old path
 					{
 						try {
 							FileUtils.moveDirectory(oldDocumentsPath, Main.documents);
@@ -2312,6 +2320,10 @@ public class Utils extends Main {
 								values[worstIndex] = language.getProperty("lblWorst");
 								debitVideo.setModel(new DefaultComboBoxModel<String>(values));
 								debitVideo.setSelectedItem(index);
+								
+								lblVideoBitrate.setText(language.getProperty("lblValue"));
+								lblKbsH264.setVisible(false);
+								h264lines.setVisible(false);
 							}
 							
 							if (Functions.frame != null)
@@ -2387,10 +2399,10 @@ public class Utils extends Main {
 					
 					//Wait FFprobe process
 					try {
-						while (FFprobe.processData == null) //Wait for the process to initialize
+						while (FFprobe.threadData == null) //Wait for the process to initialize
 							Thread.sleep(1);
 						
-						FFprobe.processData.join();
+						FFprobe.threadData.join();
 					} catch (InterruptedException er) {
 					    Thread.currentThread().interrupt();
 					}

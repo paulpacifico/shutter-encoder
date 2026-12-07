@@ -123,7 +123,7 @@ public class SubtitlesEdit {
 
 			@Override
 			public void windowClosed(WindowEvent e) {
-				SubtitlesTimeline.setSubtitles(SubtitlesTimeline.srt);				
+				SubtitlesTimeline.setSubtitles(SubtitlesTimeline.srt);
 			}
 
 			@Override

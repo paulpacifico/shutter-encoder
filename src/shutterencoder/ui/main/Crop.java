@@ -130,7 +130,7 @@ public class Crop extends Main {
 					if (Main.inputDeviceIsRunning == false && ratioChanged && VideoPlayerCore.videoPath != null) {
 						FFprobe.Data(VideoPlayerCore.videoPath);
 						try {
-							FFprobe.processData.join();
+							FFprobe.threadData.join();
 						} catch (InterruptedException er) {
 						    Thread.currentThread().interrupt();
 						}

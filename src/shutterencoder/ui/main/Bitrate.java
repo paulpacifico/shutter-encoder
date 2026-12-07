@@ -558,30 +558,29 @@ public class Bitrate extends Main {
 			public void mousePressed(MouseEvent e) {
 				
 				if (lblVBR.getText().equals("VBR")
-						&& (comboAccel.getSelectedItem().equals(language.getProperty("aucune").toLowerCase())
-								|| comboAccel.getSelectedItem()
-										.equals(language.getProperty("aucune").toLowerCase()) == false
-										&& comboAccel.getSelectedItem().equals("Nvidia NVENC")
-								|| comboAccel.getSelectedItem()
-										.equals(language.getProperty("aucune").toLowerCase()) == false
-										&& comboAccel.getSelectedItem().equals("AMD AMF Encoder"))
-						&& (comboFonctions.getSelectedItem().toString().equals("H.264")
-								|| comboFonctions.getSelectedItem().toString().equals("H.265"))) {
+				&& (comboAccel.getSelectedItem().equals(language.getProperty("aucune").toLowerCase()) || comboAccel.getSelectedItem().equals(language.getProperty("aucune").toLowerCase()) == false
+				&& comboAccel.getSelectedItem().equals("Nvidia NVENC") || comboAccel.getSelectedItem().equals(language.getProperty("aucune").toLowerCase()) == false
+				&& comboAccel.getSelectedItem().equals("AMD AMF Encoder"))
+				&& (comboFonctions.getSelectedItem().toString().equals("H.264") || comboFonctions.getSelectedItem().toString().equals("H.265")))
+				{
 					lblVBR.setText("CBR");
-				} else if (lblVBR.getText().equals("CBR") || lblVBR.getText().equals("VBR")
-						&& comboAccel.getSelectedItem().equals(language.getProperty("aucune").toLowerCase()) == false
-						&& (comboAccel.getSelectedItem().equals("OSX VideoToolbox") == false || System.getProperty("os.arch").equals("aarch64"))
-						&& comboFonctions.getSelectedItem().toString().contains("H.26")								
-						|| (lblVBR.getText().equals("VBR") && (comboFonctions.getSelectedItem().toString().equals("VP9")
-						|| comboFonctions.getSelectedItem().toString().equals("AV1")
-						|| comboFonctions.getSelectedItem().toString().equals("H.266")))) {
+				}
+				else if (lblVBR.getText().equals("CBR") || lblVBR.getText().equals("VBR")
+				&& comboAccel.getSelectedItem().equals(language.getProperty("aucune").toLowerCase()) == false
+				&& (comboAccel.getSelectedItem().equals("OSX VideoToolbox") == false || System.getProperty("os.arch").equals("aarch64"))
+				&& comboFonctions.getSelectedItem().toString().contains("H.26")								
+				|| (lblVBR.getText().equals("VBR") && (comboFonctions.getSelectedItem().toString().equals("VP9")
+				|| comboFonctions.getSelectedItem().toString().equals("AV1")
+				|| comboFonctions.getSelectedItem().toString().equals("H.266"))))
+				{
 					lblVBR.setText("CQ");
 					bitrateSize.setText("-");
 					
 					String[] values = new String[257];					
 					if (comboFonctions.getSelectedItem().toString().equals("AV1")
-					&& (System.getProperty("os.name").contains("Windows") || comboAccel.getSelectedItem().equals("VAAPI"))
-					&& comboAccel.getSelectedItem().equals(language.getProperty("aucune").toLowerCase()) == false)
+					&& comboAccel.getSelectedItem().equals("Nvidia NVENC") == false
+					&& comboAccel.getSelectedItem().equals(language.getProperty("aucune").toLowerCase()) == false
+					&& (System.getProperty("os.name").contains("Windows") || comboAccel.getSelectedItem().equals("VAAPI")))
 					{
 						values[0] = language.getProperty("lblBest");
 						for (int i = 1; i < 256; i++) {
@@ -610,7 +609,9 @@ public class Bitrate extends Main {
 					h264lines.setVisible(false);
 					case2pass.setSelected(false);
 					case2pass.setEnabled(false);
-				} else {
+				}
+				else
+				{
 					lblVBR.setText("VBR");
 					debitVideo.setModel(new DefaultComboBoxModel<String>(new String[] { "50000", "40000", "30000",
 							"25000", "20000", "15000", "10000", "8000", "5000", "3000", "2500", "2000", "1500", "1000",
