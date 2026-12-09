@@ -145,7 +145,7 @@ public class StatusBar extends Main {
 			}
 		});
 
-		lblBy = new JLabel(language.getProperty("lblCrParPaul"));
+		lblBy = new JLabel("Shutter Encoder " + language.getProperty("lblCrParPaul")); //StreamTek: créditos do original; o clique abre o Sobre
 		lblBy.setFont(new Font(mainFont, Font.PLAIN, 12));
 		lblBy.setForeground(Color.WHITE);
 		lblBy.setBounds(6, 4, lblBy.getPreferredSize().width, 15);
@@ -156,20 +156,7 @@ public class StatusBar extends Main {
 			@Override
 			public void mouseClicked(MouseEvent arg0) {
 				
-				String PathToGame = Utils.getJavaPath().getParent().getParent() + "/lib/Game.jar";
-				
-				try {
-					ProcessBuilder processGame;
-					if (System.getProperty("os.name").contains("Windows")) {
-						processGame = new ProcessBuilder('"' + Utils.getJavaPath().toString() + '"' + " -jar " + '"' + PathToGame + '"');
-					} else {
-						processGame = new ProcessBuilder("/bin/bash", "-c", '"' + Utils.getJavaPath().toString() + '"' + " -jar " + '"' + PathToGame + '"');
-					}
-
-					processGame.start();
-				} catch (Exception e) {
-					System.out.println(e);
-				}
+				shutterencoder.ui.others.About.show();
 
 			}
 

@@ -65,7 +65,17 @@ public class Scaling extends Main {
 		grpResolution.setBounds(frame.getWidth(), 30, 312, 121);
 		frame.getContentPane().add(grpResolution);
 
-		comboResolution = new JComboBox<String>();
+		//StreamTek: sem o upscale por IA (Real-ESRGAN não vai no pacote); toda lista que entra aqui perde as opções "AI ..."
+		comboResolution = new JComboBox<String>() {
+			@Override
+			public void setModel(javax.swing.ComboBoxModel<String> model) {
+				DefaultComboBoxModel<String> semIA = new DefaultComboBoxModel<String>();
+				for (int i = 0; i < model.getSize(); i++)
+					if (model.getElementAt(i) == null || model.getElementAt(i).startsWith("AI ") == false)
+						semIA.addElement(model.getElementAt(i));
+				super.setModel(semIA);
+			}
+		};
 		comboResolution.setName("comboResolution");
 		comboResolution.setModel(new DefaultComboBoxModel<String>(new String[] { language.getProperty("source"),
 				"AI photo 4x", "AI photo 2x", "AI video 4x", "AI video 2x", "AI animation 4x", "AI animation 2x",

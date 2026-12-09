@@ -834,9 +834,7 @@ public class ChooseFunction extends Main {
 
 		functionsList = new ArrayList<>(Arrays.asList(
 				
-			    language.getProperty("itemAITools"), language.getProperty("functionSeparation"), language.getProperty("functionTranscribe"),
-			    language.getProperty("functionTranslate"), language.getProperty("functionColorize"), language.getProperty("functionBlurFaces"),
-			    language.getProperty("functionBackgroundRemover"),
+			    //StreamTek: sem o grupo de IA (modelos de vários GB dos servidores do autor e apps pagos dele: Shutter Transcriber/Anonymizer)
 
 			    language.getProperty("itemNoConversion"), language.getProperty("functionCut"),
 			    language.getProperty("functionReplaceAudio"), language.getProperty("functionRewrap"),

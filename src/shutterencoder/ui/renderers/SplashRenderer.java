@@ -87,8 +87,8 @@ public class SplashRenderer extends JWindow {
 	    // Setup Text
 	    bufferGraphics.setFont(font);
 	    FontMetrics fm = bufferGraphics.getFontMetrics();
-	    String versionText = "v" + Main.actualVersion;
-	    String years = "2013–2026";
+	    String versionText = "v" + Main.streamtekVersion; //StreamTek: versão do fork
+	    String years = "Shutter Encoder © Paul Pacifico"; //StreamTek: crédito do original
 	    int xVersion = getWidth() - fm.stringWidth(versionText) - 15;
 	    int yVersion = getHeight() - 15;
 

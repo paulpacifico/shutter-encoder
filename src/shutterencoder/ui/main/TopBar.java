@@ -375,10 +375,10 @@ public class TopBar extends Main{
 		});
 
 		lblShutterEncoder = new JLabel(language.getProperty("panelShutter"));
-		lblShutterEncoder.setFont(new Font("Magneto", Font.PLAIN, 17));
+		lblShutterEncoder.setFont(new Font(Main.magnetoFont, Font.BOLD, 16)); //StreamTek: sem a Magneto
 		topPanel.add(lblShutterEncoder);
 
-		lblV = new JLabel("v" + actualVersion);
+		lblV = new JLabel("v" + Main.streamtekVersion); //StreamTek: versão do fork; o clique abre o Sobre (créditos e código-fonte)
 		lblV.setFont(new Font(mainFont, Font.PLAIN, 12));
 		lblV.setSize(lblV.getPreferredSize().width + 4, 16);
 		topPanel.add(lblV);
@@ -387,10 +387,7 @@ public class TopBar extends Main{
 
 			@Override
 			public void mouseClicked(MouseEvent arg0) {
-				try {
-					Desktop.getDesktop().browse(new URI("https://www.shutterencoder.com/changelog/"));
-				} catch (IOException | URISyntaxException e) {
-				}
+				shutterencoder.ui.others.About.show();
 			}
 
 			@Override

@@ -90,7 +90,7 @@ import shutterencoder.ui.handlers.HardwareListener;
 import shutterencoder.ui.others.Functions;
 import shutterencoder.ui.others.ReducedWindow;
 import shutterencoder.ui.others.Settings;
-import shutterencoder.ui.others.Update;
+import shutterencoder.ui.others.About;
 import shutterencoder.ui.renderers.AntiAliasedRoundRectangle;
 import shutterencoder.ui.renderers.SplashRenderer;
 import shutterencoder.ui.videoplayer.VideoPlayerUI;
@@ -102,14 +102,15 @@ public class Main {
 	/*
 	 * Initialisation
 	 */
-	public static String actualVersion = "20.5";
+	public static String actualVersion = "20.5"; //StreamTek: versão do Shutter Encoder em que este fork se baseia
+	public static String streamtekVersion = "1.0.0"; //StreamTek: versão do StreamTek Encoder (o build lê daqui)
 	public static String getLanguage = "";
 	public static String arch = "x86_64";
 	public static long availableMemory;
-	public static String magnetoFont = "Magneto";
+	public static String magnetoFont = "Montserrat"; //StreamTek: títulos em Montserrat (a Magneto é fonte comercial e não vai no pacote)
 	public static String boldFont = "Montserrat";
 	public static String mainFont = "FreeSans";
-	public static File documents = new File(System.getProperty("user.home") + "/Shutter Encoder");
+	public static File documents = new File(System.getProperty("user.home") + "/StreamTek Encoder");
 	public static File settingsXML = new File(Main.documents + "/settings.xml");
 	public static String dirTemp = System.getProperty("java.io.tmpdir");
 	public static File lutsFolder;
@@ -741,7 +742,7 @@ public class Main {
 		            autoStart = true;		        
 			    }
 		        else if ("--help".equals(arg)) {
-		        	System.out.println("Usage: \"Shutter Encoder\" [files...] [options]");
+		        	System.out.println("Usage: \"StreamTek Encoder\" [files...] [options]");
 		            System.out.println();
 		            System.out.println("Available options:");
 		            System.out.println("  --preset <fichier.enc>  : Load a preset file at startup");
@@ -753,7 +754,7 @@ public class Main {
 		            System.exit(0);
 			    }
 		        else if ("--version".equals(arg)) {
-		            System.out.println("Shutter Encoder v." + TopBar.actualVersion);
+		            System.out.println("StreamTek Encoder v" + streamtekVersion + " (Shutter Encoder " + actualVersion + ")");
 		            System.exit(0);
 		    	}
 		        else if (new File(arg).getName().contains(".enc") == false) // If it's not a flag, treat it as a dropped file/regular argument
@@ -832,15 +833,7 @@ public class Main {
 		
 		Desktop desktop = Desktop.getDesktop();
 		if (desktop.isSupported(Desktop.Action.APP_ABOUT)) {
-			desktop.setAboutHandler(e -> {
-
-				Image logo = new ImageIcon(getClass().getClassLoader().getResource("resources/icon.png")).getImage();
-				Image newimg = logo.getScaledInstance(64, 64, java.awt.Image.SCALE_SMOOTH);
-				ImageIcon icon = new ImageIcon(newimg);
-
-				JOptionPane.showMessageDialog(null, "Shutter Encoder v" + actualVersion + System.lineSeparator()
-						+ language.getProperty("lblCrParPaul"), "About", JOptionPane.PLAIN_MESSAGE, icon);
-			});
+			desktop.setAboutHandler(e -> About.show()); //StreamTek: créditos, licença e código-fonte
 		}
 		
 		Dimension dim = Toolkit.getDefaultToolkit().getScreenSize();
@@ -849,7 +842,7 @@ public class Main {
 
 		frame.getContentPane().setBackground(Utils.background);
 		frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-		frame.setTitle("Shutter Encoder");
+		frame.setTitle("StreamTek Encoder");
 		frame.setBackground(Utils.background);
 		frame.setForeground(Color.WHITE);
 		frame.getContentPane().setLayout(null);
@@ -1381,8 +1374,7 @@ public class Main {
 			t.start();
 		}
 
-		if (Settings.btnDisableUpdate.isSelected() == false)
-			Update.newVersion();
+		//StreamTek: sem a atualização automática do Shutter Encoder (baixaria o programa original); o StreamTek Studio atualiza este
 
 		availableMemory = Runtime.getRuntime().maxMemory() - Runtime.getRuntime().totalMemory() + Runtime.getRuntime().freeMemory();
 	}

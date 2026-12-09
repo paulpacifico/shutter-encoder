@@ -326,24 +326,24 @@ public class Utils extends Main {
 					Functions.functionsFolder = new File("Functions");
 				}
 
-				File oldDocumentsPath = new File(System.getProperty("user.home") + "/Documents/Shutter Encoder");
+				File oldDocumentsPath = new File(System.getProperty("user.home") + "/Documents/StreamTek Encoder");
 				
 				// Library/Preferences sur Mac
 				if (System.getProperty("os.name").contains("Mac") || System.getProperty("os.name").contains("Linux"))
 				{					
-					if (new File(System.getProperty("user.home") + "/Library/Preferences/Shutter Encoder").exists())
+					if (new File(System.getProperty("user.home") + "/Library/Preferences/StreamTek Encoder").exists())
 					{
-						Main.documents = new File(System.getProperty("user.home") + "/Library/Preferences/Shutter Encoder");
+						Main.documents = new File(System.getProperty("user.home") + "/Library/Preferences/StreamTek Encoder");
 						Main.settingsXML = new File(Main.documents + "/settings.xml");;
 					}
-					else if (new File("/Library/Preferences/Shutter Encoder").exists())
+					else if (new File("/Library/Preferences/StreamTek Encoder").exists())
 					{
-						Main.documents = new File("/Library/Preferences/Shutter Encoder");
+						Main.documents = new File("/Library/Preferences/StreamTek Encoder");
 						Main.settingsXML = new File(Main.documents + "/settings.xml");
 					}	
-					else if (new File("/Library/Application Support/Shutter Encoder").exists())
+					else if (new File("/Library/Application Support/StreamTek Encoder").exists())
 					{
-						Main.documents = new File("/Library/Application Support/Shutter Encoder");
+						Main.documents = new File("/Library/Application Support/StreamTek Encoder");
 						Main.settingsXML = new File(Main.documents + "/settings.xml");
 					}
 					else if (oldDocumentsPath.exists()) //old path
@@ -2880,17 +2880,7 @@ public class Utils extends Main {
 			VideoPlayerUtils.waveform = null;
 		}
 		
-		//Check donate account
-		if (showDonateWindow)
-		{
-			if (Donate.textMailDonate.getText().isEmpty() == false)
-			{
-				Donate.checkMailAddress(false, true);
-			}
-			else
-				new Donate();
-		}
-		else
-			System.exit(0);	
+		//StreamTek: sem a janela de doação do Shutter Encoder ao fechar (o Sobre leva ao projeto original)
+		System.exit(0);	
 	}
 }

@@ -1,105 +1,26 @@
-# 🎬 Shutter Encoder
+# StreamTek Encoder
 
-![Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fwww.shutterencoder.com%2Fdownloads-badge.php%3Fcolor%3De05d44%26labelColor%3D555&style=flat-square&v=1)
-[![GitHub stars](https://img.shields.io/github/stars/paulpacifico/shutter-encoder?style=flat-square&color=f1c40f&labelColor=555)](https://github.com/paulpacifico/shutter-encoder/stargazers)
-[![GitHub license](https://img.shields.io/github/license/paulpacifico/shutter-encoder?style=flat-square)](LICENSE)
-[![GitHub last commit](https://img.shields.io/github/last-commit/paulpacifico/shutter-encoder?style=flat-square&color=2ea44f&labelColor=555)](https://github.com/paulpacifico/shutter-encoder/commits)
+Conversor de vídeo, áudio e imagem para Windows (H.264, H.265, ProRes, DNxHR, AV1, cortar sem recodificar,
+legendas, loudness, LUTs e mais), oferecido no menu **Ferramentas** do StreamTek Studio.
 
-<img src="https://www.shutterencoder.com/wp-content/uploads/2026/08/Shutter-Encoder-interface-cuts-2026.webp">
+**O StreamTek Encoder é uma versão modificada do [Shutter Encoder](https://github.com/paulpacifico/shutter-encoder),
+de Paul Pacifico**, distribuída sob a mesma licença, a [GNU General Public License](LICENSE.txt). Todo o mérito do
+programa é do autor original. Se ele for útil para você, considere
+[apoiar o Shutter Encoder](https://www.shutterencoder.com).
 
-## 📌 Overview
+## O que muda em relação ao Shutter Encoder
+Veja [NOTICE.md](NOTICE.md). Em resumo: nome e ícone próprios, sem a atualização automática e a janela de doação do
+original (o StreamTek Studio instala e atualiza este programa) e sem as funções de IA (que baixam modelos de vários GB
+ou dependem de apps à parte do autor).
 
-Shutter Encoder is a **free and open-source** media transcoding, conversion, and processing application built on top of **FFmpeg**.  
-It is designed for video editors, post-production professionals, and advanced users who require reliable, reproducible, and transparent media workflows through a graphical interface.
+## Compilar (Windows)
+```
+node build/build-windows.js
+```
+Baixa sozinho o JDK 25 (Eclipse Temurin) e os programas da pasta `Library` (FFmpeg, MediaInfo, ExifTool etc.,
+tirados do pacote oficial do Shutter Encoder, com SHA-256 conferido), compila, monta o Java reduzido (jlink) e o
+programa (jpackage). Sai em `dist/streamtek-encoder/` (`streamtek-encoder.exe`) e `dist/streamtek-encoder.zip`.
 
-The application supports **batch processing**, **presets**, and **lossless operations**, making it suitable for both quick conversions and complex production pipelines.
-
----
-
-## ✨ Features
-
-### 🎞️ Media Encoding and Conversion
-
-- Video, audio, and image transcoding using FFmpeg
-- Support for common and professional codecs (H.264, H.265, ProRes, DNxHR, AV1, VP9, etc.)
-- Container remuxing without re-encoding
-- Image sequence generation and conversion
-
-### ♾️ Lossless Operations
-
-- Lossless cut and trim
-- Audio track replacement and removal
-- Stream extraction and remuxing
-- Subtitle extraction and multiplexing
-
-### 🛠️ Editing and Processing Tools
-
-- Subtitle embedding, burn-in, and editing (.srt, .vtt, .ass)
-- Loudness analysis and normalization
-- Black frame and Media offline detection
-- Cropping, scaling, padding, and aspect-ratio control
-- LUT support and color adjustments
-- Watermark and overlay insertion
-
-### 🔄 Workflow and Automation
-
-- Batch queue processing
-- Preset creation and reuse
-- File renaming rules
-- Media information and metadata inspection
-- Optional FTP upload on completion
-- EDL export for detected cuts
-
-### 🧩 Additional Utilities
-
-- Web video download (via yt-dlp)
-- RAW image processing (LibRaw)
-- MediaInfo integration
-- EXIF metadata handling
-
----
-
-### 📦 Prebuilt Binaries
-
-Installers and portable versions for **Windows**, **macOS**, and **Linux** are available from the official website:
-
-🔗 https://www.shutterencoder.com/#downloads
-
----
-
-### 📝 Changelog
-
-🔗 https://www.shutterencoder.com/changelog/
-
----
-
-### 🧱 Build from Source
-
-- Required third-party dependencies must be downloaded into the `Library` folder.
-- Fonts are bundled directly within the custom Java Runtime Environment (JRE).
-
-Shutter Encoder uses a **custom Java runtime** built with **jlink**, based on **Java 25**, using the following configuration:
-
-<code>--strip-debug --no-header-files --no-man-pages --add-modules java.base,java.datatransfer,java.desktop,java.logging,java.security.sasl,java.xml,jdk.crypto.ec --output JRE</code>
-
----
-
-### 📚 Open-Source Code Used
-
-- [Real-ESRGAN-ncnn-vulkan](https://github.com/xinntao/Real-ESRGAN-ncnn-vulkan) - High-performance neural network inference framework (used internally for AI-based upscaling)
-- [Whisper-Ctranslate2](https://github.com/Softcatala/whisper-ctranslate2) - High-Performance Speech-to-Text (used for audio transcription)
-- [BackgroundRemover](https://github.com/nadermx/backgroundremover) - AI-Powered Image/Video Matting (used for background removal)
-- [Demucs](https://github.com/facebookresearch/demucs) - Music Source Separation (used for audio separation)
-- [DeOldify](https://github.com/jantic/DeOldify) - Image and Video Restoration (used of colorization)
-- [FFmpeg](https://ffmpeg.org/) - Audio/video encoding, decoding, filtering, muxing and transcoding (core processing engine of Shutter Encoder)
-- [7-Zip](https://www.7-zip.org/) - Archive extraction and compression
-- [yt-dlp](https://github.com/yt-dlp/yt-dlp) - Web video downloading engine
-- [LibRaw](https://www.libraw.org/) - RAW image decoding (used to import and convert digital camera RAW files)
-- [ExifTool](https://exiftool.org/) - Metadata reading and writing (used for extracting, editing and preserving metadata)
-- [tsMuxeR](https://github.com/justdan96/tsMuxer) - Transport stream muxing (used for Blu-ray and AVCHD structure creation)
-- [MediaInfo](https://mediaarea.net/en/MediaInfo) - Media file technical analysis (used to display detailed file information)
-- [dvdauthor](https://dvdauthor.sourceforge.net/) - DVD structure authoring (used for creating DVD-Video structures)
-- [bmxtranswrap](https://github.com/bbc/bmx) - MXF rewrapping and OP-Atom/OP1a handling (used for broadcast MXF workflows)
-- [XpdfReader](https://www.xpdfreader.com/) - PDF rendering engine (used for importing and converting PDF documents)
-  
----
+## Licenças
+- Código: GNU GPL (ver [LICENSE.txt](LICENSE.txt) e os cabeçalhos dos arquivos), © Paul Pacifico; modificações © StreamTek.
+- Programas de terceiros que vão no pacote: [THIRD-PARTY.md](THIRD-PARTY.md).
