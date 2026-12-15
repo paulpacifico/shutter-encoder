@@ -1926,7 +1926,7 @@ public class VideoPlayerUI {
 		        }
 
 		        // FPS display
-		        if (FFprobe.audioOnly == false && fileDuration > 40)
+		        if (FFprobe.audioOnly == false && fileDuration > 40 && Main.caseEnableSequence.isSelected() == false)
 		        {
 		            if (System.nanoTime() - fpsTime >= 1_000_000_000L) {
 		                displayCurrentFPS = fps;

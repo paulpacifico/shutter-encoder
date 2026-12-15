@@ -389,7 +389,7 @@ public class VideoPlayerUtils extends VideoPlayerCore {
 							{	
 								//Create the concat text file
 								FunctionUtils.setConcat(new File("concat.txt"), Main.dirTemp);						
-								inputFramerateMS = Float.parseFloat(Main.caseSequenceFPS.getSelectedItem().toString().replace(",", "."));
+								inputFramerateMS = (double) (1000 / Float.parseFloat(Main.caseSequenceFPS.getSelectedItem().toString().replace(",", ".")));
 							}
 							else					
 								inputFramerateMS = (double) (1000 / FFprobe.accurateFPS);		

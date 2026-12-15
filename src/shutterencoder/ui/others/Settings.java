@@ -1385,7 +1385,7 @@ public class Settings {
 		JLabel title = new JLabel(Main.language.getProperty("frameSettings"));
 		title.setHorizontalAlignment(JLabel.CENTER);
 		title.setBounds(0, 0, frame.getWidth(), 24);
-		title.setFont(new Font(Main.magnetoFont, Font.PLAIN, 17));
+		title.setFont(new Font(Main.boldFont, Font.PLAIN, 17));
 		topPanel.add(title);
 		
 		topImage = new JLabel();

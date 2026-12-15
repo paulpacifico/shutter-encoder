@@ -104,11 +104,10 @@ public class Main {
 	/*
 	 * Initialisation
 	 */
-	public static String actualVersion = "20.5";
+	public static String actualVersion = "20.6";
 	public static String getLanguage = "";
 	public static String arch = "x86_64";
 	public static long availableMemory;
-	public static String magnetoFont = "Magneto";
 	public static String boldFont = "Montserrat";
 	public static String mainFont = "FreeSans";
 	public static File documents = new File(System.getProperty("user.home") + "/Shutter Encoder");

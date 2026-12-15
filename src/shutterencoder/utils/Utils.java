@@ -483,7 +483,6 @@ public class Utils extends Main {
 			
 			if (getLanguage.contains(Locale.of("zh").getDisplayLanguage()))
 			{				
-				Main.magnetoFont = "Noto Sans SC Medium";
 				Main.boldFont = "Noto Sans SC Medium";
 				Main.mainFont = "Noto Sans SC Medium";
 			}
@@ -493,7 +492,6 @@ public class Utils extends Main {
 			|| getLanguage.contains(Locale.of("ar").getDisplayLanguage())
 			|| getLanguage.contains(Locale.of("ko").getDisplayLanguage())) //use system default font
 			{
-				Main.magnetoFont = "";
 				Main.boldFont = "";
 				Main.mainFont = "";
 			}
@@ -503,7 +501,6 @@ public class Utils extends Main {
 			|| getLanguage.contains(Locale.of("ro").getDisplayLanguage())
 			|| getLanguage.equals(Locale.of("tr").getDisplayLanguage())) //use system default font
 			{
-				Main.magnetoFont = "";
 				Main.boldFont = "FreeSans";
 			}
 			else if (getLanguage.equals(Locale.of("sl").getDisplayLanguage())

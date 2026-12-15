@@ -39,7 +39,7 @@ public class ComboBoxRenderer extends DefaultListCellRenderer {
 
 		if (isSelected)
 		{
-			if (value.toString().contains(":") || value.toString().contains(Main.language.getProperty("btnManage").toUpperCase()))
+			if (value.toString().contains(":") || value.toString().contains("：") || value.toString().contains(Main.language.getProperty("btnManage").toUpperCase()))
 			{
 				setBackground(Utils.c225);
 			}
@@ -50,7 +50,7 @@ public class ComboBoxRenderer extends DefaultListCellRenderer {
 			setBackground(new Color(Utils.c42.getRed(), Utils.c42.getGreen(), Utils.c42.getBlue(), 200));
 		}
 
-		if (value.toString().contains(":") || value.toString().contains(Main.language.getProperty("btnManage").toUpperCase()))
+		if (value.toString().contains(":") || value.toString().contains("：") || value.toString().contains(Main.language.getProperty("btnManage").toUpperCase()))
 		{
 			setForeground(Utils.themeColor);
 			setFont(new Font(Main.boldFont, Font.BOLD, 12));

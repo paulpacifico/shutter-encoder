@@ -217,8 +217,17 @@ public class VideoPlayerCore extends VideoPlayerUI {
 					public void run() {																			
 						
 						do {
-													
+									
+							//Image sequence
+							if (Main.caseEnableSequence.isSelected())
+							{					
+								inputFramerateMS = (double) (1000 / Float.parseFloat(Main.caseSequenceFPS.getSelectedItem().toString().replace(",", ".")));
+							}
+							else					
+								inputFramerateMS = (double) (1000 / FFprobe.accurateFPS);
+							
 							long startTime = System.nanoTime() + (int) ((double) inputFramerateMS * 1000000);
+							
 							
 							if (playerLoop)
 							{
@@ -1135,12 +1144,14 @@ public class VideoPlayerCore extends VideoPlayerUI {
 		{
 			String video = videoPath;
 			String concat = "";
+			Float outputFPS = FFprobe.currentFPS;
 			
 			//Image sequence
 			if (Main.caseEnableSequence.isSelected())
 			{		
-				concat = FunctionUtils.setConcat(new File("concat.txt"), Main.dirTemp);					
+				concat = FunctionUtils.setConcat(new File("concat.txt"), Main.dirTemp);				
 				video = Main.dirTemp + "concat.txt";
+				outputFPS = Float.valueOf(Main.caseSequenceFPS.getSelectedItem().toString().replace(",", "."));
 			}	
 
 			String gpuDecoding = "";
@@ -1182,7 +1193,7 @@ public class VideoPlayerCore extends VideoPlayerUI {
 				colorFormat = "abgr";
 			}
 
-			String cmd = gpuDecoding + Colorimetry.setInputCodec(extension) +" -strict " + Settings.comboStrict.getSelectedItem() + " -v quiet -hide_banner" + decodingOptions + " -ss " + (long) ((double) inputTime * inputFramerateMS) + "ms" + concat + " -i " + '"' + video + '"' + setFilter(false, false) + " -r " + FFprobe.currentFPS + freezeFrame + " -c:v rawvideo -pix_fmt " + colorFormat + " -an -sn -f rawvideo -";
+			String cmd = gpuDecoding + Colorimetry.setInputCodec(extension) +" -strict " + Settings.comboStrict.getSelectedItem() + " -v quiet -hide_banner" + decodingOptions + " -ss " + (long) ((double) inputTime * inputFramerateMS) + "ms" + concat + " -i " + '"' + video + '"' + setFilter(false, false) + " -r " + outputFPS + freezeFrame + " -c:v rawvideo -pix_fmt " + colorFormat + " -an -sn -f rawvideo -";
 			
 			String codec = "";
 			if (Settings.btnPreviewOutput.isSelected() && VideoEncoders.setCodec() != ""
@@ -1279,7 +1290,7 @@ public class VideoPlayerCore extends VideoPlayerUI {
 				
 				codec += " -v quiet -hide_banner -i pipe:0" + setFilter(false, true);
 								
-				cmd = device + Colorimetry.setInputCodec(extension) + " -strict " + Settings.comboStrict.getSelectedItem() + " -v quiet -hide_banner -ss " + (long) ((double) inputTime * inputFramerateMS) + "ms" + concat + " -i " + '"' + video + '"' + " -r " + FFprobe.currentFPS +  codec + freezeFrame + " -c:v rawvideo -pix_fmt " + colorFormat + " -an -sn -f rawvideo -";
+				cmd = device + Colorimetry.setInputCodec(extension) + " -strict " + Settings.comboStrict.getSelectedItem() + " -v quiet -hide_banner -ss " + (long) ((double) inputTime * inputFramerateMS) + "ms" + concat + " -i " + '"' + video + '"' + " -r " + outputFPS +  codec + freezeFrame + " -c:v rawvideo -pix_fmt " + colorFormat + " -an -sn -f rawvideo -";
 			}
 									
 			if (Main.inputDeviceIsRunning)
