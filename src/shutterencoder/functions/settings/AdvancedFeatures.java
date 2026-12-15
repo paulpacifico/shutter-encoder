@@ -679,7 +679,7 @@ public class AdvancedFeatures extends Main {
 			
 			float FPS = FFprobe.currentFPS;
 			if (caseEnableSequence.isSelected())
-				FPS = Float.valueOf(caseSequenceFPS.getSelectedItem().toString().replace(",", ".").replace(",", "."));
+				FPS = Float.valueOf(caseSequenceFPS.getSelectedItem().toString().replace(",", "."));
 			
 			if (FPS != newFPS)
 			{	           
