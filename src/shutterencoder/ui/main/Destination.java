@@ -31,6 +31,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
+import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.awt.geom.Rectangle2D;
@@ -45,7 +46,6 @@ import javax.swing.JPopupMenu;
 import javax.swing.JTabbedPane;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
-import javax.swing.ToolTipManager;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
@@ -59,6 +59,71 @@ import shutterencoder.ui.others.Settings;
 import shutterencoder.utils.Utils;
 
 public class Destination extends Main {
+
+	//Words usable in the prefix and the suffix (see FunctionUtils.setPrefixSuffix)
+	private static final String[] PLACEHOLDERS = { "function", "preset", "resolution", "width", "height", "ratio", "framerate", "bitrate", "timecode", "duration", "date" };
+
+	private static JMenuItem placeholderItem(final JTextField field, final String name) {
+
+		JMenuItem item = new JMenuItem("{" + name + "}");
+
+		item.addActionListener(new ActionListener() {
+
+			@Override
+			public void actionPerformed(ActionEvent e) {
+
+				final int end = field.getSelectionStart() + name.length() + 2;
+
+				field.replaceSelection("{" + name + "}"); // Inserted at the cursor
+				field.requestFocusInWindow();
+
+				SwingUtilities.invokeLater(new Runnable() {
+
+					@Override
+					public void run() {
+
+						field.setCaretPosition(end); // Nothing selected, the next word is added after this one
+
+						showPlaceholders(field); // Open again to choose the next word
+					}
+				});
+			}
+		});
+
+		return item;
+	}
+
+	//Clickable list of the words usable in the prefix and the suffix
+	private static void showPlaceholders(JTextField field) {
+
+		if (field.isShowing() == false || field.isEnabled() == false)
+			return;
+
+		JPopupMenu popupPlaceholders = new JPopupMenu();
+
+		//Only the audio separation knows the title (name of the file)
+		if (comboFonctions.getSelectedItem() != null && comboFonctions.getSelectedItem().equals(language.getProperty("functionSeparation")))
+			popupPlaceholders.add(placeholderItem(field, "title"));
+
+		for (String name : PLACEHOLDERS)
+			popupPlaceholders.add(placeholderItem(field, name));
+
+		popupPlaceholders.show(field, 0, field.getHeight());
+	}
+
+	private static void addPlaceholdersMenu(final JTextField field) {
+
+		field.addMouseListener(new MouseAdapter() {
+
+			@Override
+			public void mouseClicked(MouseEvent e) {
+
+				if (SwingUtilities.isRightMouseButton(e)
+						|| (e.getModifiersEx() & KeyEvent.CTRL_DOWN_MASK) != 0 && SwingUtilities.isLeftMouseButton(e))
+					showPlaceholders(field);
+			}
+		});
+	}
 
 	public static void grpDestination() {
 
@@ -856,6 +921,7 @@ public class Destination extends Main {
 		txtPrefix.setToolTipText(
 				"<html>{codec/function}<br>{preset}<br>{resolution/scale}<br>{width}<br>{height}<br>{ratio/aspect}<br>{framerate/fps}<br>{bitrate}<br>{timecode}<br>{duration/time}<br>{date}</html>");
 		destination1.add(txtPrefix);
+		addPlaceholdersMenu(txtPrefix);
 
 		casePrefix.addActionListener(new ActionListener() {
 
@@ -865,10 +931,8 @@ public class Destination extends Main {
 				if (casePrefix.isSelected()) {
 					txtPrefix.setEnabled(true);
 
-					ToolTipManager.sharedInstance().setInitialDelay(0);
-					ToolTipManager.sharedInstance().mouseMoved(new MouseEvent(txtPrefix, MouseEvent.MOUSE_MOVED,
-							System.currentTimeMillis(), 0, 10, 10, 0, false));
-					ToolTipManager.sharedInstance().setInitialDelay(750); // Reset to default delay
+					if (casePrefix.getMousePosition() != null) // Clicked, not set when loading the settings
+						showPlaceholders(txtPrefix);
 				} else {
 					txtPrefix.setEnabled(false);
 				}
@@ -894,6 +958,7 @@ public class Destination extends Main {
 		txtExtension.setToolTipText(
 				"<html>{codec/function}<br>{preset}<br>{resolution/scale}<br>{width}<br>{height}<br>{ratio/aspect}<br>{framerate/fps}<br>{bitrate}<br>{timecode}<br>{duration/time}<br>{date}</html>");
 		destination1.add(txtExtension);
+		addPlaceholdersMenu(txtExtension);
 
 		btnExtension.addActionListener(new ActionListener() {
 
@@ -903,10 +968,8 @@ public class Destination extends Main {
 				if (btnExtension.isSelected()) {
 					txtExtension.setEnabled(true);
 
-					ToolTipManager.sharedInstance().setInitialDelay(0);
-					ToolTipManager.sharedInstance().mouseMoved(new MouseEvent(txtExtension, MouseEvent.MOUSE_MOVED,
-							System.currentTimeMillis(), 0, 10, 10, 0, false));
-					ToolTipManager.sharedInstance().setInitialDelay(750); // Reset to default delay
+					if (btnExtension.getMousePosition() != null) // Clicked, not set when loading the settings
+						showPlaceholders(txtExtension);
 
 					if (txtExtension.getText().isEmpty()) {
 						String extensionName = "_" + comboFonctions.getSelectedItem().toString().replace(" ", "_");

@@ -21,7 +21,10 @@ package shutterencoder.library;
 
 import java.io.BufferedReader;
 import java.io.File;
+import java.io.IOException;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.Map;
 
 import javax.swing.JOptionPane;
@@ -39,6 +42,79 @@ public class Demucs extends Main {
 	private static File demucs;
 	public static boolean error = false;
 	public static boolean isRunning = false;
+
+	//Launcher used instead of "python -m demucs". Since torchaudio 2.9, saving audio goes through torchcodec,
+	//which only loads FFmpeg shared libraries up to version 8. When they can't be loaded, demucs finishes without
+	//writing any stem, so the saving falls back to the FFmpeg binary shipped with Shutter Encoder.
+	private static final String[] LAUNCHER = {
+		"# Shutter Encoder launcher for demucs.",
+		"# torchaudio >= 2.9 saves audio through torchcodec, which needs FFmpeg shared",
+		"# libraries of a supported version (4 to 8). When they can't be loaded the stems",
+		"# are never written. In that case fall back to the FFmpeg binary Shutter Encoder",
+		"# already ships (path in SHUTTER_FFMPEG).",
+		"import os",
+		"import subprocess",
+		"import sys",
+		"",
+		"if os.name == \"nt\" and os.environ.get(\"SHUTTER_DLL_DIR\"):",
+		"    os.add_dll_directory(os.environ[\"SHUTTER_DLL_DIR\"])",
+		"",
+		"import torchaudio",
+		"",
+		"_original_save = torchaudio.save",
+		"",
+		"",
+		"def _save_with_ffmpeg(path, src, sample_rate, encoding=None, bits_per_sample=None, **kwargs):",
+		"    ffmpeg = os.environ.get(\"SHUTTER_FFMPEG\")",
+		"    if not ffmpeg:",
+		"        raise RuntimeError(\"SHUTTER_FFMPEG is not set\")",
+		"",
+		"    path = str(path)",
+		"    data = src.detach().cpu().float().numpy()",
+		"    if data.ndim == 1:",
+		"        data = data.reshape(1, -1)",
+		"    channels = data.shape[0]",
+		"",
+		"    if path.lower().endswith(\".flac\"):",
+		"        codec = [\"-c:a\", \"flac\", \"-sample_fmt\", \"s32\" if bits_per_sample == 24 else \"s16\"]",
+		"        if bits_per_sample == 24:",
+		"            codec += [\"-bits_per_raw_sample\", \"24\"]",
+		"    elif encoding == \"PCM_F\":",
+		"        codec = [\"-c:a\", \"pcm_f32le\"]",
+		"    else:",
+		"        codec = [\"-c:a\", {16: \"pcm_s16le\", 24: \"pcm_s24le\", 32: \"pcm_s32le\"}.get(bits_per_sample or 16, \"pcm_s16le\")]",
+		"",
+		"    cmd = [ffmpeg, \"-hide_banner\", \"-loglevel\", \"error\", \"-y\",",
+		"           \"-f\", \"f32le\", \"-ar\", str(sample_rate), \"-ac\", str(channels), \"-i\", \"pipe:0\"] + codec + [path]",
+		"    result = subprocess.run(cmd, input=data.T.astype(\"<f4\").tobytes(), stdout=subprocess.PIPE, stderr=subprocess.PIPE)",
+		"    if result.returncode != 0:",
+		"        raise RuntimeError(\"ffmpeg could not write \" + path + \": \" + result.stderr.decode(errors=\"replace\"))",
+		"",
+		"",
+		"def _save(path, src, sample_rate, *args, **kwargs):",
+		"    try:",
+		"        return _original_save(path, src, sample_rate, *args, **kwargs)",
+		"    except Exception as error:",
+		"        print(\"torchaudio could not save (\" + str(error).splitlines()[0] + \"), using ffmpeg instead\", flush=True)",
+		"        return _save_with_ffmpeg(path, src, sample_rate, *args, **kwargs)",
+		"",
+		"",
+		"torchaudio.save = _save",
+		"",
+		"from demucs.separate import main",
+		"",
+		"if __name__ == \"__main__\":",
+		"    sys.argv[0] = \"demucs\"",
+		"    main()"
+	};
+
+	private static File writeLauncher() throws IOException {
+		
+		File launcher = new File(demucsFolder, "shutter_demucs.py");
+		Files.write(launcher.toPath(), String.join("\n", LAUNCHER).getBytes(StandardCharsets.UTF_8));
+		
+		return launcher;
+	}
 
 	public static void checkDemucs() {
 
@@ -76,7 +152,12 @@ public class Demucs extends Main {
 		}
 	}
 		
-	public static void run(String model, String output, String file, String selection) {
+	private static String escape(String text) {
+		
+		return text.replace("{", "{{").replace("}", "}}").replace("/", "-").replace("\\", "-");
+	}
+		
+	public static void run(String model, String output, String file, String selection, String prefix, String suffix) {
 		
 		UIController.disableAll();
 		error = false;
@@ -92,22 +173,18 @@ public class Demucs extends Main {
 										
 					ProcessBuilder processBuilder = new ProcessBuilder();
 					
+					File launcher = writeLauncher();
+					
 					if (System.getProperty("os.name").contains("Windows"))
 					{
 						processBuilder.command().add(demucsFolder.toString() + "/python.exe");
-						processBuilder.command().add("-c");
-						processBuilder.command().add(
-						    "import os; os.add_dll_directory(r'" +
-						    Utils.getLibraryPath().replace("/", "\\") +
-						    "'); import runpy; runpy.run_module('demucs', run_name='__main__')"
-						);							
+						processBuilder.environment().put("SHUTTER_DLL_DIR", Utils.getLibraryPath().replace("/", "\\"));
 					}
 					else
-					{
 						processBuilder.command().add(demucsFolder.toString() + "/bin/python3");
-						processBuilder.command().add("-m");
-						processBuilder.command().add("demucs");
-					}
+					
+					processBuilder.command().add(launcher.toString());
+					processBuilder.environment().put("SHUTTER_FFMPEG", System.getProperty("os.name").contains("Windows") ? FFmpeg.PathToFFMPEG : FFmpeg.PathToFFMPEG.replace("\\", ""));
 					
 					processBuilder.command().add("-n");
 					processBuilder.command().add(model);
@@ -126,7 +203,8 @@ public class Demucs extends Main {
 					processBuilder.command().add("-o");
 					processBuilder.command().add(output);
 					processBuilder.command().add("--filename");
-					processBuilder.command().add("../{stem}.{ext}");
+					//Prefix and suffix are literal text for demucs, which reads braces as its own placeholders
+					processBuilder.command().add("../" + escape(prefix) + "{stem}" + escape(suffix) + ".{ext}");
 					processBuilder.command().add(file);
 				
 					Console.consolePYTHON.append(language.getProperty("command") + " " + String.join(" ", processBuilder.command()));	
@@ -177,8 +255,11 @@ public class Demucs extends Main {
 		            		progressBar.setValue(Integer.valueOf(s[0].replace(" ","")));
 		            	} 
 		            	
-		            	if (line.contains("RuntimeError"))
-		            		error = true;		            	
+		            	if (line.contains("RuntimeError") || line.contains("Error:"))
+		            	{
+		            		error = true;
+		            		FFmpeg.errorLog.append(line + System.lineSeparator());
+		            	}
 		            	
 		            	if (cancelled)
 		            		break;
@@ -186,7 +267,8 @@ public class Demucs extends Main {
 		                Console.consolePYTHON.append(line + System.lineSeparator());
 		            }
 		            
-		            process.waitFor();
+		            if (process.waitFor() != 0)
+		            	error = true;
 		            
 		            Console.consolePYTHON.append(System.lineSeparator());
 					
