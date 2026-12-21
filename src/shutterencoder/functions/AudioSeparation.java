@@ -83,6 +83,28 @@ public class AudioSeparation extends Main {
 						//Output folder
 						String labelOutput = FunctionUtils.setOutputDestination("", file);
 						
+						//Stem names: the prefix and suffix of the output panel, {title} being the file name
+						String title = fileName.substring(0, fileName.lastIndexOf("."));
+						
+						String prefix = "";
+						if (casePrefix.isSelected())
+						{
+							prefix = FunctionUtils.setPrefixSuffix(txtPrefix.getText(), false).replace("{title}", title);
+						}
+						
+						String suffix = "";
+						if (btnExtension.isSelected())
+						{
+							suffix = FunctionUtils.setPrefixSuffix(txtExtension.getText(), false).replace("{title}", title);
+						}
+						
+						//Separate the prefix and the suffix from the stem name (vocals, drums...) with an underscore, as the other names
+						if (prefix.isEmpty() == false && "_- .".indexOf(prefix.charAt(prefix.length() - 1)) == -1)
+							prefix += "_";
+						
+						if (suffix.isEmpty() == false && "_- .".indexOf(suffix.charAt(0)) == -1)
+							suffix = "_" + suffix;
+						
 						//Working folder
 						separationFolder = new File(labelOutput + "/" + fileName.replace(extension, ""));
 						
@@ -127,7 +149,7 @@ public class AudioSeparation extends Main {
 							lblElapsedTime.setVisible(false);
 														
 							//Run demucs
-							Demucs.run(model, separationFolder.toString(), waveFile.toString(), comboFilter.getSelectedItem().toString());
+							Demucs.run(model, separationFolder.toString(), waveFile.toString(), comboFilter.getSelectedItem().toString(), prefix, suffix);
 										
 							try {
 								Demucs.runProcess.join();
@@ -136,17 +158,22 @@ public class AudioSeparation extends Main {
 							}							
 							
 							waveFile.delete();
+							
+							//No stem written (demucs failed): report it instead of leaving an empty folder
+							//(demucs always creates an empty model folder, so only files count)
+							File[] stems = separationFolder.listFiles(File::isFile);
+							if (Demucs.error || stems == null || stems.length == 0)
+								FFmpeg.error = true;
 						}
+						
+						//The model folder is empty, because of the filename pattern
+						File modelFolder = new File(separationFolder.toString() + "/" + model);		
+						if (modelFolder.exists())
+							modelFolder.delete();
 						
 						if (cancelled || FFmpeg.error)
 						{
 							separationFolder.delete();
-						}
-						else
-						{
-							File modelFolder = new File(separationFolder.toString() + "/" + model);		
-							if (modelFolder.exists())
-								modelFolder.delete();
 						}
 														
 						if (FFmpeg.saveCode == false)
