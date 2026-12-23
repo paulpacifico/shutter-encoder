@@ -203,21 +203,43 @@ public class ImageAdjustment extends Main  {
 	    }
 
 	    return eq;
-	}
+	}	
 	
 	public static String setWB(String eq) {
-
-		if (Main.sliderBalance.getValue() != 6500)
-		{
-			if (eq != "")
-				eq += ",";
-
-			eq += "colortemperature=" + Main.sliderBalance.getValue() + ":pl=1"; 
-		}
-		
-		return eq;
-	}
 	
+	    int slider = Main.sliderBalance.getValue();
+	
+	    double temperature;
+	
+	    if (slider < 0) {
+	
+	        double t = Math.abs(slider) / 100.0;
+	
+	        temperature = 6500.0 * Math.pow(40000.0 / 6500.0, Math.pow(t, 2.2));
+	
+	    } else {
+	
+	        double t = slider / 100.0;
+	
+	        temperature = 6500.0 * Math.pow(2000.0 / 6500.0, Math.pow(t, 2.2));
+	    }
+	
+	    // Ensure FFmpeg limits are respected
+	    temperature = Math.max(1000.0, Math.min(40000.0, temperature));
+	
+	    int temp = (int) Math.round(temperature);
+	
+	    if (slider != 0) {
+	
+	        if (!eq.isEmpty())
+	            eq += ",";
+	
+	        eq += "colortemperature=" + temp + ":pl=1";
+	    }
+	
+	    return eq;
+	}
+
 	public static String setHUE(String eq) {
 
 		if (Main.sliderHUE.getValue() != 0)

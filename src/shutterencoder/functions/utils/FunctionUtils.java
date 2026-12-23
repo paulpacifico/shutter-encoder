@@ -26,10 +26,8 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
-import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.UnsupportedEncodingException;
-import java.nio.charset.StandardCharsets;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.time.LocalDate;
@@ -44,14 +42,11 @@ import javax.mail.Session;
 import javax.mail.Transport;
 import javax.mail.internet.InternetAddress;
 import javax.mail.internet.MimeMessage;
-import javax.swing.DefaultComboBoxModel;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JOptionPane;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
-
-import org.apache.commons.io.FileUtils;
 
 import com.formdev.flatlaf.util.SystemFileChooser;
 
@@ -61,23 +56,21 @@ import shutterencoder.functions.settings.InputAndOutput;
 import shutterencoder.library.Exiftool;
 import shutterencoder.library.FFmpeg;
 import shutterencoder.library.FFprobe;
-import shutterencoder.library.Ltcdump;
 import shutterencoder.library.LibraryUtils;
+import shutterencoder.library.Ltcdump;
 import shutterencoder.library.Mediainfo;
-import shutterencoder.library.Xpdfreader;
 import shutterencoder.library.Whisper;
+import shutterencoder.library.Xpdfreader;
 import shutterencoder.ui.main.Main;
 import shutterencoder.ui.main.UIController;
 import shutterencoder.ui.others.Console;
+import shutterencoder.ui.others.FileOverwriteWindow;
 import shutterencoder.ui.others.RenderQueue;
 import shutterencoder.ui.others.Settings;
-import shutterencoder.ui.subtitling.SubtitlesEmbed;
-import shutterencoder.ui.subtitling.SubtitlesTimeline;
-import shutterencoder.ui.others.FileOverwriteWindow;
+import shutterencoder.ui.others.SubtitlesEmbed;
+import shutterencoder.ui.videoplayer.VideoPlayerCore;
 import shutterencoder.ui.videoplayer.VideoPlayerUI;
 import shutterencoder.ui.videoplayer.VideoPlayerUtils;
-import shutterencoder.ui.videoplayer.VideoPlayerCore;
-import shutterencoder.ui.videoplayer.VideoPlayerOverlay;
 import shutterencoder.utils.Utils;
 
 public class FunctionUtils extends Main {
@@ -100,7 +93,7 @@ public class FunctionUtils extends Main {
 	
 	public static boolean analyze(File file, boolean isRaw, boolean isVideoPlayer) throws InterruptedException {
 		
-		String extension =  file.toString().substring(file.toString().lastIndexOf("."));
+		String extension = file.toString().substring(file.toString().lastIndexOf("."));
 						
 		if (isRaw || caseGenerateFromDate.isSelected())
 		{
@@ -1355,11 +1348,17 @@ public class FunctionUtils extends Main {
 		return fileOut;				
 	}
 
-	@SuppressWarnings({ "unchecked", "rawtypes" })
 	public static void addSubtitles(boolean add) {
 		
 		if (Utils.loadEncFile != null && Utils.loadEncFile.isAlive())
 			return;
+		
+		//Wait for UI to be loaded
+        try {
+            Main.uiLoaded.await();
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+        }
 		
 		subsLoaded = false;
 		
@@ -1367,398 +1366,204 @@ public class FunctionUtils extends Main {
 		{
 			deleteSRT = false;
 			
-			if (Main.comboFonctions.getSelectedItem().toString().equals(Main.language.getProperty("functionSubtitles")))
+			File video = new File(fileList.getSelectedValue().toString());
+			String ext = video.toString().substring(video.toString().lastIndexOf("."));
+			
+			SystemFileChooser fc = new SystemFileChooser();
+			
+			if (comboSubsSource.getSelectedIndex() == 0) //File
 			{
-				if (System.getProperty("os.name").contains("Windows"))
-				{
-					Main.subtitlesFile = new File(new File(Utils.getLibraryPath()).getParent() + "/" + SubtitlesTimeline.srt.getName());
-				}
-				else
-					Main.subtitlesFile = new File(Main.dirTemp + SubtitlesTimeline.srt.getName());
-
-				Object[] options = { Main.language.getProperty("subtitlesBurn"),
-						Main.language.getProperty("subtitlesEmbed") };
-
-				int sub = JOptionPane.showOptionDialog(frame,
-						Main.language.getProperty("chooseSubsIntegration"),
-						Main.language.getProperty("caseSubtitles"), JOptionPane.YES_NO_CANCEL_OPTION,
-						JOptionPane.QUESTION_MESSAGE, null, options, options[0]);
-
-				if (sub == 0) // Burn
-				{
-					Main.comboFonctions.setModel(new DefaultComboBoxModel(Main.functionsList.toArray(new String[0])));
-					Main.comboFonctions.setSelectedItem("H.264");
-					VideoPlayerUtils.setMedia();
-
-					caseAddSubtitles.setSelected(true);
-
-					Main.subtitlesBurn = true;
-					subtitlesFilePath = SubtitlesTimeline.srt;
-					VideoPlayerOverlay.writeSub(subtitlesFilePath.toString(), StandardCharsets.UTF_8);
-
-					subsCanvas.setSize(
-							(int) ((float) Integer.parseInt(textSubsWidth.getText())
-									/ ((float) FFprobe.imageHeight / VideoPlayerUI.player.getHeight())),
-							(int) (VideoPlayerUI.player.getHeight()
-									+ (float) Integer.parseInt(textSubtitlesPosition.getText())
-											/ ((float) FFprobe.imageHeight / VideoPlayerUI.player.getHeight())));
-
-					subsCanvas.setLocation((VideoPlayerUI.player.getWidth() - subsCanvas.getWidth()) / 2, 0);
-					VideoPlayerUI.player.add(subsCanvas);
-
-					grpSubtitles.setSize(grpSubtitles.getWidth(), 131);
-					grpWatermark.setLocation(grpSubtitles.getLocation().x,
-							grpSubtitles.getSize().height + grpSubtitles.getLocation().y + 6);
-
-					if (grpWatermark.getY() + grpWatermark.getHeight() >= 156 - 6) {
-						grpOverlay.setSize(grpOverlay.getWidth(), grpOverlay.getHeight() - 1);
-						grpSubtitles.setLocation(grpOverlay.getLocation().x,
-								grpOverlay.getSize().height + grpOverlay.getLocation().y + 6);
-						grpWatermark.setLocation(grpSubtitles.getLocation().x,
-								grpSubtitles.getSize().height + grpSubtitles.getLocation().y + 6);
-					}
-
-					for (Component c : grpSubtitles.getComponents()) {
-						c.setEnabled(true);
-					}
+				if (new File(video.toString().replace(ext, ".srt")).exists()) {
+					fc.setSelectedFile(new File(video.toString().replace(ext, ".srt")));
+				} else if (new File(video.toString().replace(ext, ".vtt")).exists()) {
+					fc.setSelectedFile(new File(video.toString().replace(ext, ".vtt")));
+				} else if (new File(video.toString().replace(ext, ".ass")).exists()) {
+					fc.setSelectedFile(new File(video.toString().replace(ext, ".ass")));
+				} else if (new File(video.toString().replace(ext, ".ssa")).exists()) {
+					fc.setSelectedFile(new File(video.toString().replace(ext, ".ssa")));
+				} else if (new File(video.toString().replace(ext, ".scc")).exists()) {
+					fc.setSelectedFile(new File(video.toString().replace(ext, ".scc")));
 				} else {
-					Main.subtitlesBurn = false;
-					subtitlesFilePath = new File(SubtitlesTimeline.srt.toString());
-					Main.caseDisplay.setSelected(false);
-
-					// On copy le .srt dans le fichier
-					Thread copySRT = new Thread(new Runnable() {
-						@SuppressWarnings("deprecation")
-						@Override
-						public void run() {
-
-							try {
-
-								UIController.disableAll();
-
-								File fileIn = new File(VideoPlayerCore.videoPath);
-								String extension = VideoPlayerCore.videoPath.toString()
-										.substring(fileIn.toString().lastIndexOf("."));
-								File fileOut = new File(
-										fileIn.toString().replace(extension, "_subs" + extension));
-
-								// Envoi de la commande
-								String cmd = " -c copy -c:s mov_text -map v:0? -map a? -map 1:s -y ";
-
-								if (extension.equals(".mkv"))
-									cmd = " -c copy -c:s srt -map v:0? -map a? -map 1:s -y ";
-
-								FFmpeg.run(" -i " + '"' + fileIn + '"' + " -i " + '"' + subtitlesFilePath + '"' + cmd + '"' + fileOut + '"');
-
-								Main.lblCurrentEncoding.setForeground(Color.LIGHT_GRAY);
-								Main.lblCurrentEncoding.setText(fileIn.getName());
-
-								try {
-									FFmpeg.runProcess.join();
-								} catch (InterruptedException e) {
-								    Thread.currentThread().interrupt();
-								}
-
-								if (FFmpeg.error || fileOut.length() == 0) {
-									FFmpeg.errorList.append(fileIn.getName());
-									FFmpeg.errorList.append(System.lineSeparator());
-									fileOut.delete();
-								}
-
-								// Delete file output on cancel
-								if (Main.cancelled)
-									fileOut.delete();
-
-								// Update lblFilesEnded
-								if (Main.cancelled == false && FFmpeg.error == false)
-									Main.lblFilesEnded.setText(FunctionUtils.completedFiles(1));
-
-								// Open the destination folder
-								if (Main.caseOpenFolderAtEnd1.isSelected() && Main.cancelled == false && FFmpeg.error == false)
-								{
-									if (System.getProperty("os.name").contains("Mac"))
-									{
-										try {
-											Runtime.getRuntime().exec(new String[] { "/usr/bin/open", "-R", fileOut.toString() });
-										} catch (Exception e2) {}
-									}
-									else if (System.getProperty("os.name").contains("Linux"))
-									{
-										Utils.openFile(fileOut);
-									}
-									else // Windows
-									{
-										try {
-											Runtime.getRuntime().exec("explorer.exe /select," + fileOut.toString());
-										} catch (IOException e1) {
-										}
-									}
-								}
-
-							} catch (Exception e) {
-							} finally {
-								UIController.endOfFunction();
-							}
-
-						}
-					});
-					copySRT.start();
-				}
+					fc.setCurrentDirectory(new File(VideoPlayerCore.videoPath).getParentFile());
+					fc.addChoosableFileFilter(new SystemFileChooser.FileNameExtensionFilter("Subtitles", "srt", "vtt", "ass", "ssa", "scc"));
+					fc.showOpenDialog(frame);
+				}							
+			}
+			else if (comboSubsSource.getSelectedItem().toString().equals(Main.language.getProperty("functionTranscribe")))
+			{
+				new Whisper();
+				
+				if (Whisper.transcriberApp != null)
+					Transcribe.main();					
 			}
 			else
+			{	
+				File srt = new File(video.toString().replace(ext, ".srt"));
+				
+				//Command
+				FFmpeg.runSilently(" -i " + '"' + video.toString() + '"' + " -vn -an -map s:" + (comboSubsSource.getSelectedIndex() - 1) + "? -y " + '"'  + video.toString().replace(ext, ".srt") + '"');	
+
+				try {
+					FFmpeg.runProcess.join();
+				} catch (InterruptedException e) {
+				    Thread.currentThread().interrupt();
+				}
+				
+				if (srt.exists())
+				{
+					deleteSRT = true;
+				}					
+				
+				fc.setSelectedFile(new File(video.toString().replace(ext, ".srt")));
+			}	
+			
+			if (fc.getSelectedFile() != null)
 			{
-				File video = new File(fileList.getSelectedValue().toString());
-				String ext = video.toString().substring(video.toString().lastIndexOf("."));
+				String input = fc.getSelectedFile().getName().substring(fc.getSelectedFile().getName().lastIndexOf("."));
+							
+				subtitlesFilePath = new File(fc.getSelectedFile().toString());
 				
-				SystemFileChooser fc = new SystemFileChooser();
-				
-				if (comboSubsSource.getSelectedIndex() == 0) //File
+				if (input.equals(".srt") || input.equals(".vtt") || input.equals(".ssa") || input.equals(".ass") || input.equals(".scc"))
 				{
-					if (new File(video.toString().replace(ext, ".srt")).exists()) {
-						fc.setSelectedFile(new File(video.toString().replace(ext, ".srt")));
-					} else if (new File(video.toString().replace(ext, ".vtt")).exists()) {
-						fc.setSelectedFile(new File(video.toString().replace(ext, ".vtt")));
-					} else if (new File(video.toString().replace(ext, ".ass")).exists()) {
-						fc.setSelectedFile(new File(video.toString().replace(ext, ".ass")));
-					} else if (new File(video.toString().replace(ext, ".ssa")).exists()) {
-						fc.setSelectedFile(new File(video.toString().replace(ext, ".ssa")));
-					} else if (new File(video.toString().replace(ext, ".scc")).exists()) {
-						fc.setSelectedFile(new File(video.toString().replace(ext, ".scc")));
-					} else {
-						fc.setCurrentDirectory(new File(VideoPlayerCore.videoPath).getParentFile());
-						fc.addChoosableFileFilter(new SystemFileChooser.FileNameExtensionFilter("Subtitles", "srt", "vtt", "ass", "ssa", "scc"));
-						fc.showOpenDialog(frame);
-					}							
-				}
-				else if (comboSubsSource.getSelectedItem().toString().equals(Main.language.getProperty("functionTranscribe")))
-				{
-					new Whisper();
-					
-					if (Whisper.transcriberApp != null)
-						Transcribe.main();					
-				}
-				else
-				{	
-					File srt = new File(video.toString().replace(ext, ".srt"));
-					
-					//Command
-					FFmpeg.runSilently(" -i " + '"' + video.toString() + '"' + " -vn -an -map s:" + (comboSubsSource.getSelectedIndex() - 1) + "? -y " + '"'  + video.toString().replace(ext, ".srt") + '"');	
+					if (input.equals(".srt") || input.equals(".vtt"))
+					{
+						int sub = 0;
+						if (autoBurn == false && autoEmbed == false && comboSubsSource.getSelectedIndex() == 0)
+						{
+							Object[] options = { Main.language.getProperty("subtitlesBurn"), Main.language.getProperty("subtitlesEmbed") };
 
-					try {
-						FFmpeg.runProcess.join();
-					} catch (InterruptedException e) {
-					    Thread.currentThread().interrupt();
-					}
-					
-					if (srt.exists())
-					{
-						deleteSRT = true;
-					}					
-					
-					fc.setSelectedFile(new File(video.toString().replace(ext, ".srt")));
-				}						
-				
-				if (fc.getSelectedFile() != null)
-				{
-					String input = fc.getSelectedFile().getName().substring(fc.getSelectedFile().getName().lastIndexOf("."));
-												
-					if (input.equals(".srt") || input.equals(".vtt") || input.equals(".ssa") || input.equals(".ass") || input.equals(".scc"))
-					{
-						if (System.getProperty("os.name").contains("Windows"))
-						{
-							Main.subtitlesFile = new File(new File(Utils.getLibraryPath()).getParent() + "/" + fc.getSelectedFile().getName());
-						}
-						else
-							Main.subtitlesFile = new File(Main.dirTemp + fc.getSelectedFile().getName());
-						
-						if (input.equals(".srt") || input.equals(".vtt"))
-						{
-							int sub = 0;
-							if (autoBurn == false && autoEmbed == false && comboSubsSource.getSelectedIndex() == 0)
+							if (Main.comboFonctions.getSelectedItem().toString().equals(Main.language.getProperty("functionRewrap"))
+							|| Main.comboFonctions.getSelectedItem().toString().equals(Main.language.getProperty("functionCut")))
 							{
-								Object[] options = { Main.language.getProperty("subtitlesBurn"),
-										Main.language.getProperty("subtitlesEmbed") };
+								sub = 1;
+							}
 
-								if (Main.comboFonctions.getSelectedItem().toString().equals(Main.language.getProperty("functionRewrap"))
-								|| Main.comboFonctions.getSelectedItem().toString().equals(Main.language.getProperty("functionCut")))
-								{
-									sub = 1;
+							if (Main.comboFilter.getSelectedItem().toString().equals(".mxf") == false
+							&& Main.comboFonctions.getSelectedItem().toString().contains("XAVC") == false
+							&& Main.caseCreateOPATOM.isSelected() == false
+							&& Main.comboFonctions.getSelectedItem().toString().equals(Main.language.getProperty("functionRewrap")) == false
+							&& Main.comboFonctions.getSelectedItem().toString().equals(Main.language.getProperty("functionCut")) == false)
+							{
+								sub = JOptionPane.showOptionDialog(frame,
+									Main.language.getProperty("chooseSubsIntegration"),
+									Main.language.getProperty("caseAddSubtitles"),
+									JOptionPane.YES_NO_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE,
+									null, options, options[0]);
+							}										
+						}
+						else if (autoEmbed)
+						{
+							sub = 1;
+						}
+						
+						if (sub == 0) // Burn
+						{
+							Main.subtitlesBurn = true;
+
+							subsCanvas.setSize((int) ((float) Integer.parseInt(textSubsWidth.getText())
+									/ ((float) FFprobe.imageHeight / VideoPlayerUI.player.getHeight())),
+									(int) (VideoPlayerUI.player.getHeight()
+											+ (float) Integer.parseInt(textSubtitlesPosition.getText())
+													/ ((float) FFprobe.imageHeight
+															/ VideoPlayerUI.player.getHeight())));
+
+							subsCanvas.setLocation((VideoPlayerUI.player.getWidth() - subsCanvas.getWidth()) / 2, 0);
+							VideoPlayerUI.player.add(subsCanvas);
+
+							for (Component c : grpSubtitles.getComponents()) {
+								c.setEnabled(true);
+							}
+						} else {
+							SubtitlesEmbed.subtitlesFile1.setText(fc.getSelectedFile().toString());
+
+							if (SubtitlesEmbed.frame == null)
+								new SubtitlesEmbed();
+							else
+								Utils.changeDialogVisibility(SubtitlesEmbed.frame, false);
+
+							Main.subtitlesBurn = false;
+							UIController.changeSections(false);
+							Main.caseDisplay.setSelected(false);
+
+							if (caseAddSubtitles.isSelected())
+							{
+								for (Component c : grpSubtitles.getComponents()) {
+									if (c instanceof JCheckBox == false) {
+										c.setEnabled(false);
+									}
 								}
+								if (comboFonctions.getSelectedItem().toString().equals(language.getProperty("functionRewrap")) == false)
+									comboSubsSource.setEnabled(true);
+							}
+						}
+					}
+					else // SSA or ASS or SCC
+					{
+						Object[] options = { Main.language.getProperty("subtitlesBurn"),
+								Main.language.getProperty("subtitlesEmbed") };
 
-								if (Main.comboFilter.getSelectedItem().toString().equals(".mxf") == false
-								&& Main.comboFonctions.getSelectedItem().toString().contains("XAVC") == false
-								&& Main.caseCreateOPATOM.isSelected() == false
-								&& Main.comboFonctions.getSelectedItem().toString().equals(Main.language.getProperty("functionRewrap")) == false
-								&& Main.comboFonctions.getSelectedItem().toString().equals(Main.language.getProperty("functionCut")) == false)
-								{
-									sub = JOptionPane.showOptionDialog(frame,
+						int sub = 0;
+						if (autoBurn == false && autoEmbed == false)
+						{
+							if (Main.comboFilter.getSelectedItem().toString().equals(".mxf") == false
+							&& Main.comboFonctions.getSelectedItem().toString().contains("XAVC") == false
+							&& Main.caseCreateOPATOM.isSelected() == false)
+							{
+								sub = JOptionPane.showOptionDialog(frame,
 										Main.language.getProperty("chooseSubsIntegration"),
 										Main.language.getProperty("caseAddSubtitles"),
 										JOptionPane.YES_NO_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE,
 										null, options, options[0]);
-								}										
-							}
-							else if (autoEmbed)
-							{
-								sub = 1;
 							}
 							
-							if (sub == 0) // Burn
-							{
-								Main.subtitlesBurn = true;
-
-								// Conversion du .vtt en .srt
-								if (input.equals(".vtt"))
-								{
-									subtitlesFilePath = new File(Main.subtitlesFile.toString().replace(".vtt", ".srt"));
-
-									FFmpeg.runSilently(" -i " + '"' + fc.getSelectedFile().toString() + '"' + " -y " + '"' + subtitlesFilePath.toString().replace(".srt", "_vtt.srt") + '"');
-
-									try {
-										FFmpeg.runProcess.join();
-									} catch (InterruptedException e) {
-									    Thread.currentThread().interrupt();
-									}
-
-									Main.subtitlesFile = new File(subtitlesFilePath.toString().replace(".srt", "_vtt.srt"));
-								} else
-									subtitlesFilePath = new File(fc.getSelectedFile().toString());
-
-								VideoPlayerOverlay.writeSub(subtitlesFilePath.toString(), StandardCharsets.UTF_8);
-
-								subsCanvas.setSize((int) ((float) Integer.parseInt(textSubsWidth.getText())
-										/ ((float) FFprobe.imageHeight / VideoPlayerUI.player.getHeight())),
-										(int) (VideoPlayerUI.player.getHeight()
-												+ (float) Integer.parseInt(textSubtitlesPosition.getText())
-														/ ((float) FFprobe.imageHeight
-																/ VideoPlayerUI.player.getHeight())));
-
-								subsCanvas.setLocation((VideoPlayerUI.player.getWidth() - subsCanvas.getWidth()) / 2, 0);
-								VideoPlayerUI.player.add(subsCanvas);
-
-								for (Component c : grpSubtitles.getComponents()) {
-									c.setEnabled(true);
-								}
-							} else {
-								SubtitlesEmbed.subtitlesFile1.setText(fc.getSelectedFile().toString());
-
-								if (SubtitlesEmbed.frame == null)
-									new SubtitlesEmbed();
-								else
-									Utils.changeDialogVisibility(SubtitlesEmbed.frame, false);
-
-								Main.subtitlesBurn = false;
-								UIController.changeSections(false);
-								Main.caseDisplay.setSelected(false);
-
-								if (caseAddSubtitles.isSelected())
-								{
-									for (Component c : grpSubtitles.getComponents()) {
-										if (c instanceof JCheckBox == false) {
-											c.setEnabled(false);
-										}
-									}
-									if (comboFonctions.getSelectedItem().toString().equals(language.getProperty("functionRewrap")) == false)
-										comboSubsSource.setEnabled(true);
-								}
-
-								if (autoEmbed == false)
-								{
-									if (caseAddSubtitles.isSelected() && VideoPlayerUI.isPiping == false)
-									{
-										JOptionPane.showMessageDialog(frame,
-												Main.language.getProperty("previewNotAvailable"),
-												Main.language.getProperty("caseSubtitles"),
-												JOptionPane.INFORMATION_MESSAGE);
-									}
-								}
-							}
-
-							// Important
-							VideoPlayerUI.sliderSpeed.setEnabled(false);
-							VideoPlayerUI.sliderSpeed.setValue(2);
-							VideoPlayerUI.lblSpeed.setText("x1");
-							VideoPlayerUI.lblSpeed.setBounds(
-							VideoPlayerUI.sliderSpeed.getX() - VideoPlayerUI.lblSpeed.getPreferredSize().width - 2, VideoPlayerUI.sliderSpeed.getY() + 2, VideoPlayerUI.lblSpeed.getPreferredSize().width, 16);
+						} else if (autoEmbed) {
+							sub = 1;
 						}
-						else // SSA or ASS or SCC
+
+						if (sub == 0) // Burn
 						{
-							Object[] options = { Main.language.getProperty("subtitlesBurn"),
-									Main.language.getProperty("subtitlesEmbed") };
+							Main.subtitlesBurn = true;
+						}
+						else
+						{
+							SubtitlesEmbed.subtitlesFile1.setText(fc.getSelectedFile().toString());
 
-							int sub = 0;
-							if (autoBurn == false && autoEmbed == false)
-							{
-								if (Main.comboFilter.getSelectedItem().toString().equals(".mxf") == false
-								&& Main.comboFonctions.getSelectedItem().toString().contains("XAVC") == false
-								&& Main.caseCreateOPATOM.isSelected() == false)
-								{
-									sub = JOptionPane.showOptionDialog(frame,
-											Main.language.getProperty("chooseSubsIntegration"),
-											Main.language.getProperty("caseAddSubtitles"),
-											JOptionPane.YES_NO_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE,
-											null, options, options[0]);
-								}
-								
-							} else if (autoEmbed) {
-								sub = 1;
-							}
+							if (SubtitlesEmbed.frame == null)
+								new SubtitlesEmbed();
+							else
+								Utils.changeDialogVisibility(SubtitlesEmbed.frame, false);
 
-							if (sub == 0) // Burn
-							{
-								Main.subtitlesBurn = true;
-
-								try {
-									FileUtils.copyFile(fc.getSelectedFile(), Main.subtitlesFile);
-								} catch (IOException e) {
-								}
-							} else {
-								SubtitlesEmbed.subtitlesFile1.setText(fc.getSelectedFile().toString());
-
-								if (SubtitlesEmbed.frame == null)
-									new SubtitlesEmbed();
-								else
-									Utils.changeDialogVisibility(SubtitlesEmbed.frame, false);
-
-								Main.subtitlesBurn = false;
-								UIController.changeSections(false);
-								Main.caseDisplay.setSelected(false);
-							}
-
-							for (Component c : grpSubtitles.getComponents())
-							{
-								if (c instanceof JCheckBox == false) {
-									c.setEnabled(false);
-								}										
-							}
-							if (comboFonctions.getSelectedItem().toString().equals(language.getProperty("functionRewrap")) == false)
-								comboSubsSource.setEnabled(true);
-
-							if (autoEmbed == false)
-							{
-								if (caseAddSubtitles.isSelected() && VideoPlayerUI.isPiping == false)
-								{
-									JOptionPane.showMessageDialog(frame,
-											Main.language.getProperty("previewNotAvailable"),
-											Main.language.getProperty("caseSubtitles"),
-											JOptionPane.INFORMATION_MESSAGE);
-								}
-							}
+							Main.subtitlesBurn = false;
+							UIController.changeSections(false);
+							Main.caseDisplay.setSelected(false);
 						}
 
-						// Important
-						VideoPlayerUI.sliderSpeed.setEnabled(false);
-						VideoPlayerUI.sliderSpeed.setValue(2);
-						VideoPlayerUI.lblSpeed.setText("x1");
-						VideoPlayerUI.lblSpeed.setBounds(VideoPlayerUI.sliderSpeed.getX() - VideoPlayerUI.lblSpeed.getPreferredSize().width - 2, VideoPlayerUI.sliderSpeed.getY() + 2, VideoPlayerUI.lblSpeed.getPreferredSize().width, 16);
-					} else {
-						JOptionPane.showConfirmDialog(frame, Main.language.getProperty("invalidSubtitles"),
-								Main.language.getProperty("subtitlesFileError"), JOptionPane.PLAIN_MESSAGE);
-						caseAddSubtitles.setSelected(false);
+						for (Component c : grpSubtitles.getComponents())
+						{
+							if (c instanceof JCheckBox == false) {
+								c.setEnabled(false);
+							}										
+						}
+						
+						if (comboFonctions.getSelectedItem().toString().equals(language.getProperty("functionRewrap")) == false)
+							comboSubsSource.setEnabled(true);
 					}
-				} else
+
+					// Important
+					VideoPlayerUI.sliderSpeed.setEnabled(false);
+					VideoPlayerUI.sliderSpeed.setValue(2);
+					VideoPlayerUI.lblSpeed.setText("x1");
+					VideoPlayerUI.lblSpeed.setBounds(VideoPlayerUI.sliderSpeed.getX() - VideoPlayerUI.lblSpeed.getPreferredSize().width - 2, VideoPlayerUI.sliderSpeed.getY() + 2, VideoPlayerUI.lblSpeed.getPreferredSize().width, 16);
+				}
+				else
+				{
+					JOptionPane.showConfirmDialog(frame, Main.language.getProperty("invalidSubtitles"),
+							Main.language.getProperty("subtitlesFileError"), JOptionPane.PLAIN_MESSAGE);
 					caseAddSubtitles.setSelected(false);
+				}
 			}
+			else
+				caseAddSubtitles.setSelected(false);
 
 			if (comboFonctions.getSelectedItem().toString().equals(language.getProperty("functionRewrap"))
 					|| comboFonctions.getSelectedItem().toString().equals(language.getProperty("functionCut"))
@@ -1767,12 +1572,12 @@ public class FunctionUtils extends Main {
 			}			
 		}
 		else if (add == false)
-		{			
+		{	
 			if (deleteSRT && subtitlesFilePath != null)
 			{
 				subtitlesFilePath.delete();
 			}
-
+			
 			// IMPORTANT Enable caseDisplay
 			Main.subtitlesBurn = true;
 			UIController.changeSections(false);
@@ -1780,13 +1585,6 @@ public class FunctionUtils extends Main {
 			VideoPlayerUI.player.remove(subsCanvas);
 			VideoPlayerUI.player.repaint();
 
-			if (autoBurn == false && autoEmbed == false)
-			{
-				VideoPlayerCore.playerSetTime(VideoPlayerCore.playerCurrentFrame); // Use VideoPlayer.resizeAll and reload the frame
-				
-				
-			}
-			
 			for (Component c : grpSubtitles.getComponents()) {
 				if (c instanceof JCheckBox == false) {
 					c.setEnabled(false);
@@ -1796,6 +1594,29 @@ public class FunctionUtils extends Main {
 				comboSubsSource.setEnabled(true);
 
 			VideoPlayerUI.sliderSpeed.setEnabled(true);
+		}
+		
+		subsLoaded = true;
+		
+		if (autoBurn == false && autoEmbed == false)
+		{
+			//Wait setTime thread to finish
+			if (VideoPlayerCore.setTime != null)
+			{
+				try {
+					VideoPlayerCore.setTime.join();
+				} catch (InterruptedException er) {
+				    Thread.currentThread().interrupt();
+				}	
+			}
+			
+			if (VideoPlayerUI.previousFrame)
+			{
+				//IMPORTANT enable GPU decoding after using btnPrevious
+				VideoPlayerUI.previousFrame = false;
+			}
+			
+			VideoPlayerCore.playerSetTime(VideoPlayerCore.playerCurrentFrame); // Use VideoPlayer.resizeAll and reload the frame	
 		}
 	}
 		

@@ -155,7 +155,7 @@ public class VideoEncoders extends Main {
 					try {
 						
 						String fileName = file.getName();
-						String extension =  fileName.substring(fileName.lastIndexOf("."));
+						String extension = fileName.substring(fileName.lastIndexOf("."));
 									
 						//Audio
 						String audio = "";		

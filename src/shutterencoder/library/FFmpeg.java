@@ -213,7 +213,7 @@ public class FFmpeg extends Main {
 		else
 		{
 			isRunning = true;
-			if (comboFonctions.getSelectedItem().equals(language.getProperty("functionSubtitles")) == false && cmd.contains("-f rawvideo") == false && cmd.contains("waveform.png") == false && cmd.contains("preview.bmp") == false  && cmd.contains("preview.png") == false && screenshotIsRunning == false)
+			if (cmd.contains("-f rawvideo") == false && cmd.contains("waveform.png") == false && cmd.contains("preview.bmp") == false  && cmd.contains("preview.png") == false && screenshotIsRunning == false)
 				UIController.disableAll();
 			
 			runProcess = new Thread(new Runnable()  {

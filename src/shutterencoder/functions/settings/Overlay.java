@@ -19,7 +19,6 @@
 
 package shutterencoder.functions.settings;
 
-import java.awt.Color;
 import java.awt.Component;
 import java.io.File;
 import java.text.DecimalFormat;
@@ -34,9 +33,10 @@ import shutterencoder.library.FFmpeg;
 import shutterencoder.library.FFprobe;
 import shutterencoder.ui.main.Main;
 import shutterencoder.ui.others.RecordInputDevice;
-import shutterencoder.ui.subtitling.SubtitlesEmbed;
+import shutterencoder.ui.others.SubtitlesEmbed;
 import shutterencoder.ui.videoplayer.VideoPlayerUI;
 import shutterencoder.ui.videoplayer.VideoPlayerUtils;
+import shutterencoder.utils.Utils;
 import shutterencoder.ui.videoplayer.VideoPlayerCore;
 import shutterencoder.ui.videoplayer.VideoPlayerOverlay;
 
@@ -323,13 +323,15 @@ public class Overlay extends Main {
 		
     	if (caseAddSubtitles.isSelected() && subtitlesBurn)
     	{    	
-    		String subtitlesPath = Main.subtitlesFile.toString();
+    		String subtitlesPath = Main.subtitlesFilePath.toString();
 			if (System.getProperty("os.name").contains("Windows"))
 			{
-				subtitlesPath = Main.subtitlesFile.getName(); //Only use the name because of the workingDir from the process
+				subtitlesPath = subtitlesPath.replace('\\', '/').replace(":", "\\:");
 			}
+			
+			String fileName = Main.subtitlesFilePath.getName();
     		
-			if (subtitlesFile.toString().substring(subtitlesFile.toString().lastIndexOf(".")).equals(".srt"))
+			if (fileName.endsWith(".srt") || fileName.endsWith(".vtt"))
     		{	
 				String background = "" ;
 				if (Main.lblSubsBackground.getText().equals(Main.language.getProperty("lblBackgroundOn")))
@@ -338,25 +340,15 @@ public class Overlay extends Main {
 					background = ",Outline=" + Main.outline + ",OutlineColour=&H" + Main.subsAlpha + Main.subsHex2 + "&";
 				
 				//Bold
-				if (Main.btnG.getForeground() != Color.BLACK)
+				if (Main.btnG.getForeground().equals(Utils.themeColor))
 					background += ",Bold=1";
 				
 				//Italic
-				if (Main.btnI.getForeground() != Color.BLACK)
+				if (Main.btnI.getForeground().equals(Utils.themeColor))
 					background += ",Italic=1";
 				
 				String i[] = FFprobe.imageResolution.split("x"); 
-				
-				//Set the input seeking
-				float timeIn = (Integer.parseInt(VideoPlayerUI.caseInH.getText()) * 3600 + Integer.parseInt(VideoPlayerUI.caseInM.getText()) * 60 + Integer.parseInt(VideoPlayerUI.caseInS.getText())) * FFprobe.currentFPS + Integer.parseInt(VideoPlayerUI.caseInF.getText());			
-				VideoPlayerOverlay.writeCurrentSubs(timeIn, false);
-				
-	            //Delete created .srt file
-	            if (comboSubsSource.getSelectedIndex() != 0)
-	            {
-	            	subtitlesFilePath.delete();
-	            }
-				
+								
 				if (limitToFHD || comboResolution.getSelectedItem().toString().equals(language.getProperty("source")) == false)
 				{
 					String s[] = "1920x1080".split("x");					
@@ -380,7 +372,7 @@ public class Overlay extends Main {
 					int width = Math.round((float) Integer.parseInt(Main.textSubsWidth.getText()) / ((float) iw/ow));	        		        	
 					int height = Math.round((float) (ih + Integer.parseInt(Main.textSubtitlesPosition.getText())) / ((float) ih/oh));
 															
-					return " -f lavfi -i " + '"' + "color=black@0.0,format=rgba,scale=" + width + ":" + height + ",subtitles=" + "'" + subtitlesPath + "':alpha=1:force_style='FontName=" + Main.comboSubsFont.getSelectedItem().toString() + ",FontSize=" + Main.textSubsSize.getText() + ",PrimaryColour=&H" + Main.subsHex + "&" + background + "'" + '"';
+					return " -f lavfi" + InputAndOutput.inPoint + " -i " + '"' + "color=black@0.0:r=" + getSubtitlesFramerate(FFprobe.currentFPS) + ",format=rgba,scale=" + width + ":" + height + ",subtitles=" + "'" + subtitlesPath + "':alpha=1:force_style='FontName=" + Main.comboSubsFont.getSelectedItem().toString() + ",FontSize=" + Main.textSubsSize.getText() + ",PrimaryColour=&H" + Main.subsHex + "&" + background + "'" + '"';
 				}		
 				else
 				{					
@@ -395,7 +387,7 @@ public class Overlay extends Main {
 						fontSize = (int) ((float) fontSize * ((float) ih/oh));
 					}
 										
-					return " -f lavfi -i " + '"' + "color=black@0.0,format=rgba,scale=" + Main.textSubsWidth.getText() + ":" + i[1] + "+" + height + ",subtitles=" + "'" + subtitlesPath + "':alpha=1:force_style='FontName=" + Main.comboSubsFont.getSelectedItem().toString() + ",FontSize=" + fontSize + ",PrimaryColour=&H" + Main.subsHex + "&" + background + "'" + '"';		
+					return " -f lavfi" + InputAndOutput.inPoint + " -i " + '"' + "color=black@0.0:r=" + getSubtitlesFramerate(FFprobe.currentFPS) + ",format=rgba,scale=" + Main.textSubsWidth.getText() + ":" + i[1] + "+" + height + ",subtitles=" + "'" + subtitlesPath + "':alpha=1:force_style='FontName=" + Main.comboSubsFont.getSelectedItem().toString() + ",FontSize=" + fontSize + ",PrimaryColour=&H" + Main.subsHex + "&" + background + "'" + '"';		
 				}
 			}
 			else // ASS or SSA
@@ -441,10 +433,10 @@ public class Overlay extends Main {
 		        	int width = Math.round((float) Integer.parseInt(Main.textSubsWidth.getText()) / ((float) iw/ow));	        		        	
 		        	int height = Math.round((float) (ih + Integer.parseInt(Main.textSubtitlesPosition.getText())) / ((float) ih/oh));
 		        	
-		        	return " -f lavfi" + InputAndOutput.inPoint + " -i " + '"' + "color=black@0.0,format=rgba,scale=" + width + ":" + height + ",subtitles=" + "'" + subtitlesPath + "':alpha=1" + '"';
+		        	return " -f lavfi" + InputAndOutput.inPoint + " -i " + '"' + "color=black@0.0:r=" + getSubtitlesFramerate(FFprobe.currentFPS) + ",format=rgba,scale=" + width + ":" + height + ",subtitles=" + "'" + subtitlesPath + "':alpha=1" + '"';
 				}
 				else
-					return " -f lavfi" + InputAndOutput.inPoint + " -i " + '"' + "color=black@0.0,format=rgba,scale=" + i[0] + ":" + i[1] + ",subtitles=" + "'" + subtitlesPath + "':alpha=1" + '"';
+					return " -f lavfi" + InputAndOutput.inPoint + " -i " + '"' + "color=black@0.0:r=" + getSubtitlesFramerate(FFprobe.currentFPS) + ",format=rgba,scale=" + i[0] + ":" + i[1] + ",subtitles=" + "'" + subtitlesPath + "':alpha=1" + '"';
 			}
 		}
 		else if (caseAddSubtitles.isSelected() && subtitlesBurn == false)
@@ -465,6 +457,24 @@ public class Overlay extends Main {
     	}
 	
     	return "";
+	}
+	
+	public static String getSubtitlesFramerate(double fps) {
+		
+		if (fps == 23.98f)
+		{
+			return "24000/1001";
+		}
+		else if (fps == 29.97f)
+		{
+			return "30000/1001";
+		}
+		else if (fps == 59.94f)
+		{
+			return "60000/1001";
+		}
+		else
+			return String.valueOf(fps);
 	}
 
  	public static String setLogo() {
@@ -599,7 +609,7 @@ public class Overlay extends Main {
 	
 	public static String setOverlay(String filterComplex, boolean limitToFHD) {
 		
-		if (Main.caseAddSubtitles.isSelected() && subtitlesBurn)
+		if (Main.caseAddSubtitles.isSelected() && Main.subtitlesBurn)
     	{    		
         	String i[] = FFprobe.imageResolution.split("x");
 
