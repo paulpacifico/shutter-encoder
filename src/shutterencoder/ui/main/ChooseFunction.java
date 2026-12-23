@@ -856,7 +856,7 @@ public class ChooseFunction extends Main {
 			    language.getProperty("itemNoConversion"), language.getProperty("functionCut"),
 			    language.getProperty("functionReplaceAudio"), language.getProperty("functionRewrap"),
 			    language.getProperty("functionConform"), language.getProperty("functionMerge"),
-			    language.getProperty("functionExtract"), language.getProperty("functionSubtitles"),
+			    language.getProperty("functionExtract"),
 			    language.getProperty("functionInsert"),
 
 			    language.getProperty("itemAudioConversion"), "WAV", "AIFF", "FLAC", "ALAC", "MP3", "AAC", "AC3", "Opus",

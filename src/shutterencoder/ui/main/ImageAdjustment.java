@@ -480,9 +480,9 @@ public class ImageAdjustment extends Main {
 
 		sliderBalance = new JSlider();
 		sliderBalance.setName("sliderBalance");
-		sliderBalance.setMaximum(12000);
-		sliderBalance.setMinimum(1000);
-		sliderBalance.setValue(6500);
+		sliderBalance.setMaximum(100);
+		sliderBalance.setMinimum(-100);
+		sliderBalance.setValue(0);
 		sliderBalance.setFont(new Font(Main.mainFont, Font.PLAIN, 11));
 		sliderBalance.setBounds(sliderExposure.getX(), lblBalance.getY() + lblBalance.getHeight() - 2,
 				sliderExposure.getWidth(), 22);
@@ -492,7 +492,7 @@ public class ImageAdjustment extends Main {
 			@Override
 			public void mouseReleased(MouseEvent e) {
 				if (e.getClickCount() == 2) {
-					sliderBalance.setValue(6500);
+					sliderBalance.setValue(0);
 					lblBalance.setText(Main.language.getProperty("lblBalance"));
 				}
 				
@@ -505,10 +505,10 @@ public class ImageAdjustment extends Main {
 
 			@Override
 			public void stateChanged(ChangeEvent arg0) {
-				if (sliderBalance.getValue() == 6500) {
+				if (sliderBalance.getValue() == 0) {
 					lblBalance.setText(Main.language.getProperty("lblBalance"));
 				} else {
-					lblBalance.setText(Main.language.getProperty("lblBalance") + " " + sliderBalance.getValue() + "k");
+					lblBalance.setText(Main.language.getProperty("lblBalance") + " " + sliderBalance.getValue());
 				}
 
 				VideoPlayerUtils.loadImage();
@@ -1159,7 +1159,7 @@ public class ImageAdjustment extends Main {
 				sliderShadows.setValue(0);
 				sliderWhite.setValue(0);
 				sliderBlack.setValue(0);
-				sliderBalance.setValue(6500);
+				sliderBalance.setValue(0);
 				sliderHUE.setValue(0);
 				sliderRED.setValue(0);
 				sliderGREEN.setValue(0);

@@ -214,6 +214,7 @@ public class Utils extends Main {
 	public static Thread loadEncFile;
 	public static String currentPreset = "";
 	public static String hwaccel = "";
+	private static boolean addSubtitles = false;
 	
 	public static Path getJavaPath() {
 		
@@ -1902,16 +1903,26 @@ public class Utils extends Main {
 														((JCheckBox) p).setVisible(Boolean.valueOf(eElement.getElementsByTagName("Visible").item(0).getFirstChild().getTextContent()));
 														
 														//Value
-														if (Boolean.valueOf(eElement.getElementsByTagName("Value").item(0).getFirstChild().getTextContent()))
+														if (p.getName().equals("caseAddSubtitles"))
 														{
-															if (((JCheckBox) p).isSelected() == false)
-																((JCheckBox) p).doClick();
+															if (Boolean.valueOf(eElement.getElementsByTagName("Value").item(0).getFirstChild().getTextContent()))
+															{
+																addSubtitles = true;
+															}
 														}
 														else
 														{
-															if (((JCheckBox) p).isSelected())
-																((JCheckBox) p).doClick();
-														}								
+															if (Boolean.valueOf(eElement.getElementsByTagName("Value").item(0).getFirstChild().getTextContent()))
+															{
+																if (((JCheckBox) p).isSelected() == false)
+																	((JCheckBox) p).doClick();
+															}
+															else
+															{
+																if (((JCheckBox) p).isSelected())
+																	((JCheckBox) p).doClick();
+															}
+														}
 																											
 													}
 													else if (p instanceof JComboBox)
@@ -2060,6 +2071,14 @@ public class Utils extends Main {
 														}
 													else if (p instanceof JSlider)
 													{
+														//Do not load old kelvin value
+														if (p.getName().equals("sliderBalance"))
+														{
+															int value = Integer.valueOf(eElement.getElementsByTagName("Value").item(0).getFirstChild().getTextContent());
+															if (value > 100 || value < -100)
+																continue;
+														}
+														
 														//Value
 														((JSlider) p).setValue(Integer.valueOf(eElement.getElementsByTagName("Value").item(0).getFirstChild().getTextContent()));
 																							
@@ -2104,6 +2123,19 @@ public class Utils extends Main {
 														{
 															backgroundSubsColor = panelSubsColor2.getBackground();
 														}
+													}
+													else if (p.getName().equals("btnG") || p.getName().equals("btnI"))
+													{														
+														//Value
+														String s[] = eElement.getElementsByTagName("Value").item(0).getFirstChild().getTextContent().replace("]", "").replace("r=", "").replace("g=", "").replace("b=", "").split("\\[");
+														String s2[] = s[1].split(",");
+														((JButton) p).setForeground(new Color(Integer.valueOf(s2[0]), Integer.valueOf(s2[1]), Integer.valueOf(s2[2])));
+																							
+														//State
+														((JButton) p).setEnabled(Boolean.valueOf(eElement.getElementsByTagName("Enable").item(0).getFirstChild().getTextContent()));
+														
+														//Visible
+														((JButton) p).setVisible(Boolean.valueOf(eElement.getElementsByTagName("Visible").item(0).getFirstChild().getTextContent()));
 													}
 												}
 											}
@@ -2415,9 +2447,9 @@ public class Utils extends Main {
 					LibraryUtils.checkGPUCapabilities(VideoPlayerCore.videoPath);
 					
 					//Set subtitles
-					if (caseAddSubtitles.isSelected())
+					if (addSubtitles)
 					{
-						FunctionUtils.addSubtitles(true);
+						caseAddSubtitles.doClick();
 					}
 					
 					frame.setCursor(Cursor.getPredefinedCursor(Cursor.DEFAULT_CURSOR));
@@ -2910,12 +2942,12 @@ public class Utils extends Main {
 		try {
 			FileUtils.deleteDirectory(new File(Deoldify.deoldifyFolder + "/video"));
 		} catch (Exception er) {}
-
+					
 		if (FunctionUtils.deleteSRT && subtitlesFilePath != null)
 		{
 			subtitlesFilePath.delete();
 		}
-							
+		
 		if (VideoPlayerUtils.waveform != null)
 		{
 			VideoPlayerUtils.waveform = null;

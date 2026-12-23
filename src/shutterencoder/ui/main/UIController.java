@@ -101,7 +101,6 @@ public class UIController extends Main {
 		&& comboFonctions.getSelectedItem().equals(language.getProperty("functionTranslate")) == false
 		&& comboFonctions.getSelectedItem().equals(language.getProperty("functionColorize")) == false
 		&& comboFonctions.getSelectedItem().equals(language.getProperty("functionBackgroundRemover")) == false
-		&& comboFonctions.getSelectedItem().equals(language.getProperty("functionSubtitles")) == false
 		&& comboFonctions.getSelectedItem().equals("DVD Rip") == false
 		&& comboFonctions.getSelectedItem().equals("Loudness & True Peak") == false
 		&& comboFonctions.getSelectedItem().equals(language.getProperty("functionNormalization")) == false
@@ -197,7 +196,6 @@ public class UIController extends Main {
 		|| comboFonctions.getSelectedItem().equals("VMAF")
 		|| comboFonctions.getSelectedItem().equals(language.getProperty("functionSeparation"))
 		|| comboFonctions.getSelectedItem().equals(language.getProperty("functionMerge"))
-		|| comboFonctions.getSelectedItem().equals(language.getProperty("functionSubtitles"))
 		|| comboFonctions.getSelectedItem().equals(language.getProperty("functionWeb"))) {
 
 			caseOpenFolderAtEnd1.setEnabled(false);
@@ -297,7 +295,6 @@ public class UIController extends Main {
 			if (RenderQueue.frame.isVisible()
 				&& comboFonctions.getSelectedItem().equals(language.getProperty("functionMerge")) == false
 				&& comboFonctions.getSelectedItem().equals(language.getProperty("functionInsert")) == false
-				&& comboFonctions.getSelectedItem().equals(language.getProperty("functionSubtitles")) == false
 				&& comboFonctions.getSelectedItem().equals("DVD Rip") == false
 				&& comboFonctions.getSelectedItem().equals("Loudness & True Peak") == false
 				&& comboFonctions.getSelectedItem().equals(language.getProperty("functionNormalization")) == false
@@ -932,7 +929,7 @@ public class UIController extends Main {
 						btnStart.setEnabled(true);
 						btnReset.setVisible(true);
 
-						if (language.getProperty("functionConform").equals(function) || language.getProperty("functionSubtitles").equals(function))
+						if (language.getProperty("functionConform").equals(function))
 						{
 							addToList.setText(language.getProperty("filesVideo"));
 
@@ -954,30 +951,7 @@ public class UIController extends Main {
 							grpAdvanced.setVisible(false);
 							btnReset.setVisible(false);
 							
-							if (language.getProperty("functionSubtitles").equals(function))
-							{
-								btnStart.setEnabled(false);
-								
-								if (inputDeviceIsRunning)
-								{
-									JOptionPane.showMessageDialog(frame,
-											language.getProperty("incompatibleInputDevice"),
-											language.getProperty("menuItemScreenRecord"),
-											JOptionPane.ERROR_MESSAGE);
-								} else if (scanIsRunning) {
-									JOptionPane.showMessageDialog(frame, language.getProperty("scanIncompatible"),
-											language.getProperty("scanActivated"), JOptionPane.ERROR_MESSAGE);
-								}
-								else if (anim) 
-								{
-									VideoPlayerUtils.waveform = null;
-									VideoPlayerCore.videoPath = null;
-									changeWidth();
-									VideoPlayerUtils.setMedia();
-								}
-								
-							}
-							else if (FFprobe.gopCount > 2)
+							if (FFprobe.gopCount > 2)
 							{
 								VideoPlayerUI.seekOnKeyFrames = true;
 							}
@@ -3940,7 +3914,7 @@ public class UIController extends Main {
 							{
 								addToList.setText(language.getProperty("filesVideoOrAudio"));
 							}
-							else if (language.getProperty("functionSubtitles").equals(function) || language.getProperty("functionBlurFaces").equals(function))
+							else if (language.getProperty("functionBlurFaces").equals(function))
 							{
 								addToList.setText(language.getProperty("fileVideo"));
 							}

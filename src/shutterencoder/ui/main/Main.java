@@ -114,7 +114,6 @@ public class Main {
 	public static File settingsXML = new File(Main.documents + "/settings.xml");
 	public static String dirTemp = System.getProperty("java.io.tmpdir");
 	public static File lutsFolder;
-	public static File subtitlesFile;
 	public static Properties language = new Properties();
 	public static URL soundURL;
 	public static URL soundErrorURL;
@@ -1043,11 +1042,7 @@ public class Main {
 
 									if (UIController.extendSectionsIsRunning == false)
 									{
-										if (comboFonctions.getSelectedItem().equals(language.getProperty("functionSubtitles")) == false
-										&& frame.getSize().getHeight() - (btnReset.getLocation().y + btnReset.getHeight()) <= 31
-										|| comboFonctions.getSelectedItem().equals(language.getProperty("functionSubtitles")) == false
-										&& Settings.btnDisableAnimations.isSelected()
-										&& top.getY() < 30)
+										if (frame.getSize().getHeight() - (btnReset.getLocation().y + btnReset.getHeight()) <= 31 || Settings.btnDisableAnimations.isSelected() && top.getY() < 30)
 										{
 											// Empêche de faire un scroll vers le bas pour ne pas dépasser la position
 											// minimale de top

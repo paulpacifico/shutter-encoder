@@ -54,6 +54,7 @@ import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionListener;
 import java.awt.event.MouseWheelEvent;
 import java.awt.event.MouseWheelListener;
+import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.util.ArrayList;
@@ -95,7 +96,6 @@ import shutterencoder.ui.main.Main;
 import shutterencoder.ui.main.UIController;
 import shutterencoder.ui.others.RecordInputDevice;
 import shutterencoder.ui.others.Settings;
-import shutterencoder.ui.subtitling.SubtitlesTimeline;
 import shutterencoder.ui.videoplayer.VideoPlayerMultiCuts.CutSegment;
 import shutterencoder.utils.Utils;
 
@@ -169,6 +169,8 @@ public class VideoPlayerUI {
   	public static JPanel cursorWaveform;
   	public static JPanel cursorCurrentFrame;
   	public static int waveformZoom = 1;
+  	private BufferedImage waveformCache;
+  	private BufferedImage waveformCacheSource;
   	
 	//Thumbnails
   	public static JLabel thumbnails = new JLabel();
@@ -442,8 +444,15 @@ public class VideoPlayerUI {
 
 			@Override
 			public void keyPressed(KeyEvent e) {
-							
-				 boolean isPlaying = VideoPlayerCore.playerIsPlaying();
+					
+				if (VideoPlayerSubtitles.keyPressed(e, VideoPlayerCore.playerCurrentFrame / FFprobe.accurateFPS))
+				{
+				    if (Main.caseAddSubtitles.isSelected())
+				        VideoPlayerCore.playerSetTime(VideoPlayerCore.playerCurrentFrame);
+				    return;
+				}
+				
+				boolean isPlaying = VideoPlayerCore.playerIsPlaying();
 				
 				//Volume
 				if (e.getKeyCode() == 109 || e.getKeyCode() == 107)
@@ -538,103 +547,100 @@ public class VideoPlayerUI {
 					VideoPlayerCore.playerPause();
 					VideoPlayerCore.playerSetTime((double) (VideoPlayerCore.playerCurrentFrame + 10));
 				}
-								
-				if (Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionSubtitles")) == false)
-				{											
-					if (e.getID() == KeyEvent.KEY_PRESSED)
-	        		{           	  
-						if (e.getKeyCode() == KeyEvent.VK_SHIFT)
-							Main.shift = true;
-						
-						if (e.getKeyCode() == KeyEvent.VK_ALT)
-							Main.alt = true;
-	        		}
+				
+				if (e.getID() == KeyEvent.KEY_PRESSED)
+        		{           	  
+					if (e.getKeyCode() == KeyEvent.VK_SHIFT)
+						Main.shift = true;
 					
-					if (e.getKeyCode() == KeyEvent.VK_HOME)
-					{
-						e.consume();
-						VideoPlayerCore.playerSetTime(0);
-					}
-						
-					if (e.getKeyCode() == KeyEvent.VK_END)
-					{
-						e.consume();
-						VideoPlayerCore.playerSetTime((double) totalFrames - 1);
-					}
+					if (e.getKeyCode() == KeyEvent.VK_ALT)
+						Main.alt = true;
+        		}
+				
+				if (e.getKeyCode() == KeyEvent.VK_HOME)
+				{
+					e.consume();
+					VideoPlayerCore.playerSetTime(0);
+				}
 					
-					if (e.getKeyCode() == KeyEvent.VK_PAGE_UP)
-					{
-						previousFrame = true;
+				if (e.getKeyCode() == KeyEvent.VK_END)
+				{
+					e.consume();
+					VideoPlayerCore.playerSetTime((double) totalFrames - 1);
+				}
+				
+				if (e.getKeyCode() == KeyEvent.VK_PAGE_UP)
+				{
+					previousFrame = true;
+					btnGoToIn.doClick();
+				}
+				
+				if (e.getKeyCode() == KeyEvent.VK_PAGE_DOWN )
+				{
+					previousFrame = true;
+					btnGoToOut.doClick();
+				}
+				
+				if (e.getKeyCode() == KeyEvent.VK_I)
+				{
+					if (e.isShiftDown())
+					{						
 						btnGoToIn.doClick();
 					}
-					
-					if (e.getKeyCode() == KeyEvent.VK_PAGE_DOWN )
+					else
+					{							
+						btnMarkIn.doClick();
+					}
+				}
+									
+				if (e.getKeyCode() == KeyEvent.VK_O)
+				{
+					if (e.isShiftDown())
 					{
-						previousFrame = true;
 						btnGoToOut.doClick();
 					}
-					
-					if (e.getKeyCode() == KeyEvent.VK_I)
+					else
 					{
-						if (e.isShiftDown())
-						{						
-							btnGoToIn.doClick();
-						}
-						else
-						{							
-							btnMarkIn.doClick();
-						}
+						btnMarkOut.doClick();
 					}
-										
-					if (e.getKeyCode() == KeyEvent.VK_O)
-					{
-						if (e.isShiftDown())
-						{
-							btnGoToOut.doClick();
-						}
-						else
-						{
-							btnMarkOut.doClick();
-						}
-					}
-					
-					if (e.getKeyCode() == KeyEvent.VK_C && btnEdit.getName().equals("cut"))
-					{
-						btnEdit.doClick();
-					}
-					
-					if (e.getKeyCode() == KeyEvent.VK_A && btnEdit.getName().equals("add"))
-					{
-						btnEdit.doClick();
-					}
-					
-					if (e.getKeyCode() == KeyEvent.VK_R)
-					{
-						btnReset.doClick();
-					}
-					
-					//Undo/Redo
-					int menuKeyMask = Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx();
+				}
+				
+				if (e.getKeyCode() == KeyEvent.VK_C && btnEdit.getName().equals("cut"))
+				{
+					btnEdit.doClick();
+				}
+				
+				if (e.getKeyCode() == KeyEvent.VK_A && btnEdit.getName().equals("add"))
+				{
+					btnEdit.doClick();
+				}
+				
+				if (e.getKeyCode() == KeyEvent.VK_R)
+				{
+					btnReset.doClick();
+				}
+				
+				//Undo/Redo
+				int menuKeyMask = Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx();
 
-					if (e.getKeyCode() == KeyEvent.VK_Z)
-					{
-					    boolean isMenuKeyPressed = (e.getModifiersEx() & menuKeyMask) != 0;
-					    boolean isShiftPressed = e.isShiftDown();
+				if (e.getKeyCode() == KeyEvent.VK_Z && Main.caseAddSubtitles.isSelected() == false)
+				{
+				    boolean isMenuKeyPressed = (e.getModifiersEx() & menuKeyMask) != 0;
+				    boolean isShiftPressed = e.isShiftDown();
 
-					    if (isMenuKeyPressed && !isShiftPressed)
-					    {
-					        VideoPlayerMultiCuts.undoCut();
-					    }
-					    else if (isMenuKeyPressed && isShiftPressed)
-					    {
-					        VideoPlayerMultiCuts.redoCut();
-					    }
-					}
-					
-					if (e.getKeyCode() == KeyEvent.VK_BACK_SPACE || e.getKeyCode() == KeyEvent.VK_DELETE)
-					{
-						VideoPlayerMultiCuts.removeCurrentSegment();
-					}
+				    if (isMenuKeyPressed && !isShiftPressed)
+				    {
+				        VideoPlayerMultiCuts.undoCut();
+				    }
+				    else if (isMenuKeyPressed && isShiftPressed)
+				    {
+				        VideoPlayerMultiCuts.redoCut();
+				    }
+				}
+				
+				if (e.getKeyCode() == KeyEvent.VK_BACK_SPACE || e.getKeyCode() == KeyEvent.VK_DELETE)
+				{
+					VideoPlayerMultiCuts.removeCurrentSegment();
 				}
 				
 				if (VideoPlayerCore.playerVideo != null)
@@ -744,57 +750,7 @@ public class VideoPlayerUI {
 	   
     public static void setPlayerButtons(boolean enable) {
 
-		if (Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionSubtitles")))
-		{
-			waveformScrollPane.setVisible(true);
-			cursorHead.setVisible(true);
-			caseInH.setVisible(false);
-			caseInM.setVisible(false);
-			caseInS.setVisible(false);
-			caseInF.setVisible(false);
-			caseOutH.setVisible(false);
-			caseOutM.setVisible(false);
-			caseOutS.setVisible(false);
-			caseOutF.setVisible(false);
-			lblDuration.setVisible(false);
-			
-			if (Main.list.getSize() > 0)
-			{
-				lblPosition.setVisible(true);
-			}
-			else
-				lblPosition.setVisible(false);
-						
-			lblVolume.setVisible(true);
-			sliderVolume.setVisible(true);
-			lblSpeed.setVisible(true);
-			sliderSpeed.setVisible(true);
-			lblMode.setVisible(false);
-			comboMode.setVisible(false);
-			splitValue.setVisible(false);
-			lblSplitSec.setVisible(false);
-			btnGoToIn.setVisible(false);
-			btnMarkIn.setVisible(false);
-			btnPlay.setVisible(true);
-			btnPrevious.setVisible(true);
-			btnNext.setVisible(true);
-			btnStop.setVisible(true);
-			btnMarkOut.setVisible(false);
-			btnGoToOut.setVisible(false);
-			btnEdit.setVisible(false);
-			btnReset.setVisible(false);
-			panelForButtons.setVisible(true);
-			caseApplyCutToAll.setVisible(false);
-			caseInternalTc.setVisible(false);
-			caseShowThumbnails.setVisible(false);
-			caseShowWaveform.setVisible(false);
-			caseVuMeter.setVisible(true);
-			casePlaySound.setVisible(true);
-			showScale.setVisible(false);
-			comboPlayerQuality.setVisible(true);
-			comboAudioTrack.setVisible(false);
-		}
-		else if (fileDuration <= 40 || Settings.btnDisableVideoPlayer.isSelected() || Main.caseEnableSequence.isSelected() || enable == false) //Image or disableAll()
+		if (fileDuration <= 40 || Settings.btnDisableVideoPlayer.isSelected() || Main.caseEnableSequence.isSelected() || enable == false) //Image or disableAll()
 		{			
 			waveformScrollPane.setVisible(false);
 			cursorHead.setVisible(false);
@@ -983,7 +939,7 @@ public class VideoPlayerUI {
 				comboAudioTrack.setVisible(false);
 			}
 			
-			if (FFprobe.audioOnly || Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionSubtitles")))
+			if (FFprobe.audioOnly)
 			{
 				caseInternalTc.setVisible(false);
 				casePlaySound.setBounds(caseInternalTc.getX(), caseInternalTc.getY(), casePlaySound.getPreferredSize().width, 23);	
@@ -1375,9 +1331,6 @@ public class VideoPlayerUI {
 					resizeAll();
 
 					VideoPlayerCore.playerPause();
-										
-					if (Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionSubtitles")))
-						SubtitlesTimeline.actualSubOut = 0;	
 
 					VideoPlayerCore.playerCurrentFrame = 0;		
 					
@@ -1788,10 +1741,10 @@ public class VideoPlayerUI {
 		comboAudioTrack.setVisible(false);
 		comboAudioTrack.setEditable(false);
 		comboAudioTrack.putClientProperty("FlatLaf.style", "borderWidth: 0; focusWidth: 0;");
-		comboAudioTrack.setBackground(new Color(comboAudioTrack.getBackground().getRed(),comboAudioTrack.getBackground().getGreen(),comboAudioTrack.getBackground().getBlue(), 100));	
+		comboAudioTrack.setBackground(new Color(Utils.c25.getRed(), Utils.c25.getGreen(), Utils.c25.getBlue(), 100));	
 		comboAudioTrack.setFont(new Font(Main.mainFont, Font.PLAIN, 11));
 		comboAudioTrack.setMaximumRowCount(16);		
-
+		
 		comboAudioTrack.addActionListener(new ActionListener() {
 
 			@Override
@@ -1977,42 +1930,6 @@ public class VideoPlayerUI {
 		            g2.setColor(Color.WHITE);
 		            g2.drawString(label, x, y);
 		        }
-
-		        // Subtitles
-		        if (SubtitlesTimeline.frame != null && SubtitlesTimeline.frame.isVisible() && Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionSubtitles")))
-		        {
-		            SubtitlesTimeline.refreshData();		            
-		            String rawSub = SubtitlesTimeline.txtSubtitles.getText();
-		            
-	                if (rawSub != null && !rawSub.isEmpty())
-	                {
-			            String[] text = SubtitlesTimeline.txtSubtitles.getText().split("\\r?\\n");
-	
-			            Font firstFont = getFontForLine(text[0], h);
-			            g2.setFont(firstFont);
-			            String firstLine = stripTags(text[0]);
-	
-			            FontMetrics metrics = g2.getFontMetrics(firstFont);
-			            int x = (w - metrics.stringWidth(firstLine)) / 2;
-			            int y;
-	
-			            if (text.length > 1 && text[1].length() > 0) {
-			                y = h - (int) (h / 9.5);
-			                drawSubtitleString(g2, firstLine, x, y);
-	
-			                Font secondFont = getFontForLine(text[1], h);
-			                g2.setFont(secondFont);
-			                String secondLine = stripTags(text[1]);
-			                FontMetrics metrics2 = g2.getFontMetrics(secondFont);
-			                x = (w - metrics2.stringWidth(secondLine)) / 2;
-			                y = h - (h / 24);
-			                drawSubtitleString(g2, secondLine, x, y);
-			            } else if (firstLine.length() > 0) {
-			                y = h - (h / 24);
-			                drawSubtitleString(g2, firstLine, x, y);
-			            }
-	                }
-		        }
 		    }
 		    
 		    /** Mask for rounded borders */
@@ -2030,33 +1947,6 @@ public class VideoPlayerUI {
 		        g2.fillRoundRect(0, 0, w, h, 10, 10);
 		        
 		        g2.dispose();
-		    }
-
-		    /** Draws a subtitle string with a 1px black outline then white fill. */
-		    private void drawSubtitleString(Graphics2D g2, String text, int x, int y) {
-		        g2.setColor(Color.BLACK);
-		        g2.drawString(text, x - 1, y - 1);
-		        g2.drawString(text, x - 1, y + 1);
-		        g2.drawString(text, x + 1, y - 1);
-		        g2.drawString(text, x + 1, y + 1);
-		        g2.setColor(Color.WHITE);
-		        g2.drawString(text, x, y);
-		    }
-
-		    /** Strips basic HTML italic/bold tags from a subtitle line. */
-		    private String stripTags(String line) {
-		        return line.replace("<i>", "").replace("</i>", "")
-		                   .replace("<b>", "").replace("</b>", "");
-		    }
-
-		    /** Returns the appropriate cached font for a subtitle line based on its tags. */
-		    private Font getFontForLine(String line, int panelHeight) {
-		        boolean italic = line.contains("i>");
-		        boolean bold   = line.contains("b>");
-		        if (italic && bold) return getCachedFont(Font.ITALIC | Font.BOLD, panelHeight);
-		        if (italic)         return getCachedFont(Font.ITALIC,             panelHeight);
-		        if (bold)           return getCachedFont(Font.BOLD,               panelHeight);
-		        return                     getCachedFont(Font.PLAIN,              panelHeight);
 		    }
 
 		    /** Returns a cached Font, rebuilding only when panel height changes. */
@@ -2300,6 +2190,8 @@ public class VideoPlayerUI {
 			@Override
 		    protected void paintComponent(Graphics g)
 		    {		
+				VideoPlayerSubtitles.reset();
+				
 	        	Graphics2D g2 = (Graphics2D)g;
 	            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 	            g2.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
@@ -2315,7 +2207,7 @@ public class VideoPlayerUI {
                 g2.setColor(Utils.c25);
                 g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 5, 5);	
                                 
-                if (Main.list.getSize() > 0 && Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionSubtitles")) == false)
+                if (Main.list.getSize() > 0)
                 {
 	                //Mark in & out
                 	if (caseApplyCutToAll.isSelected() || UIController.noVideoPlayer)
@@ -2394,7 +2286,28 @@ public class VideoPlayerUI {
 	                && (caseShowWaveform.isVisible() || Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionReplaceAudio"))) && caseShowWaveform.isSelected()
 	                && (FFprobe.hasAudio || Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionReplaceAudio")) && Main.list.getSize() > 1))
 	                {
-	                    g2.drawImage(VideoPlayerUtils.waveform, 0, 0, getWidth(), getHeight(), null);
+	                	BufferedImage src = VideoPlayerUtils.waveform;
+	                	AffineTransform tx = g2.getTransform();
+	                	int w = (int) Math.round(getWidth() * tx.getScaleX());
+	                	int h = (int) Math.round(getHeight() * tx.getScaleY());
+
+	                	if (w > 0 && h > 0)
+	                	{
+	                	    if (waveformCache == null || waveformCacheSource != src || waveformCache.getWidth() != w || waveformCache.getHeight() != h)
+	                	    {
+	                	        waveformCache = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+	                	        Graphics2D cg = waveformCache.createGraphics();
+	                	        cg.setRenderingHint(RenderingHints.KEY_INTERPOLATION, g2.getRenderingHint(RenderingHints.KEY_INTERPOLATION));
+	                	        cg.drawImage(src, 0, 0, w, h, null);
+	                	        cg.dispose();
+	                	        waveformCacheSource = src;
+	                	    }
+
+	                	    Graphics2D g3 = (Graphics2D) g2.create();
+	                	    g3.scale(1 / tx.getScaleX(), 1 / tx.getScaleY()); // draw in device pixels
+	                	    g3.drawImage(waveformCache, 0, 0, null);
+	                	    g3.dispose();
+	                	}
 	                }	                
 	                
 	                //Masking
@@ -2443,6 +2356,12 @@ public class VideoPlayerUI {
 	                    if (playerMarkOut < getWidth()) {
 	                        g2.fillRoundRect(playerMarkOut, 0, getWidth() - playerMarkOut, getHeight() - 1, 5, 5);
 	                    }
+	                }
+	                	                
+	                //Subtitles preview
+	                if (Main.caseAddSubtitles.isSelected())
+	                {		                
+	                	VideoPlayerSubtitles.paint(g2, Main.subtitlesFilePath, getWidth(), getHeight(), FFprobe.accurateFPS, totalFrames);
 	                }
 	                
 	                //Buffer
@@ -2533,6 +2452,8 @@ public class VideoPlayerUI {
 
 			@Override
 			public void mousePressed(MouseEvent e) {
+				
+				if (VideoPlayerSubtitles.mousePressed(e)) return;
 				
 				if (SwingUtilities.isMiddleMouseButton(e)) {
 		            lastPoint[0] = SwingUtilities.convertPoint(
@@ -2730,6 +2651,13 @@ public class VideoPlayerUI {
 			@Override
 			public void mouseReleased(MouseEvent e) {	
 
+				if (VideoPlayerSubtitles.mouseReleased(e))
+				{
+				    if (Main.caseAddSubtitles.isSelected())
+				        VideoPlayerCore.playerSetTime(VideoPlayerCore.playerCurrentFrame); // refresh the preview
+				    return;
+				}
+				
 				if (SwingUtilities.isMiddleMouseButton(e)) {
 		            lastPoint[0] = null;
 		            waveformContainer.setCursor(Cursor.getPredefinedCursor(Cursor.DEFAULT_CURSOR));
@@ -2800,10 +2728,12 @@ public class VideoPlayerUI {
 			@Override
 			public void mouseDragged(MouseEvent e) {
 						
+				if (VideoPlayerSubtitles.mouseDragged(e)) return;
+				
 				if (SwingUtilities.isMiddleMouseButton(e))
 				{
-				if (lastPoint[0] != null) {
-
+					if (lastPoint[0] != null)
+					{
 			            Point current = SwingUtilities.convertPoint(
 			                waveformContainer,
 			                e.getPoint(),
@@ -2862,6 +2792,8 @@ public class VideoPlayerUI {
 				if (UIController.noVideoPlayer)
 					return;
 				
+				if (VideoPlayerSubtitles.mouseMoved(e)) return;
+				
 				if (caseApplyCutToAll.isVisible() == false || caseApplyCutToAll.isSelected() == false)
 				{
 					if (e.getX() >= playerMarkIn - 5 && e.getX() <= playerMarkIn + 5)
@@ -2883,7 +2815,7 @@ public class VideoPlayerUI {
 
 			@Override
 			public void mouseWheelMoved(MouseWheelEvent e) {
-								
+				
 				if (e.getPreciseWheelRotation() < 0)
 				{
 		            if (waveformZoom < 100)
@@ -3198,7 +3130,7 @@ public class VideoPlayerUI {
 		sliderSpeed.setMajorTickSpacing(1);
 		sliderSpeed.setSize(80, 22);
 	
-		if (Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionSubtitles")) == false && Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionReplaceAudio")) == false)
+		if (Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionReplaceAudio")) == false)
 			Main.frame.getContentPane().add(sliderSpeed);
 
 		sliderSpeed.addMouseMotionListener(new MouseMotionListener() {
@@ -3312,7 +3244,7 @@ public class VideoPlayerUI {
 		lblSpeed.setHorizontalAlignment(SwingConstants.RIGHT);
 		lblSpeed.setFont(new Font(Main.mainFont, Font.PLAIN, 13));
 		lblSpeed.setVisible(false);
-		if (Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionSubtitles")) == false && Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionReplaceAudio")) == false)
+		if (Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionReplaceAudio")) == false)
 			Main.frame.getContentPane().add(lblSpeed);
 		
 		caseInH.addKeyListener(new KeyListener(){
@@ -4020,7 +3952,7 @@ public class VideoPlayerUI {
 		comboMode.setFont(new Font(Main.mainFont, Font.PLAIN, 11));
 		comboMode.setMaximumRowCount(3);
 		comboMode.setSize(76, 22);
-		if (Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionSubtitles")) == false && Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionReplaceAudio")) == false)
+		if (Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionReplaceAudio")) == false)
 			Main.frame.getContentPane().add(comboMode);
 		
 		comboMode.addActionListener(new ActionListener()
@@ -4038,7 +3970,7 @@ public class VideoPlayerUI {
 		lblMode.setVisible(false);
 		lblMode.setHorizontalAlignment(SwingConstants.RIGHT);
 		lblMode.setFont(new Font(Main.mainFont, Font.PLAIN, 13));
-		if (Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionSubtitles")) == false && Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionReplaceAudio")) == false)
+		if (Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionReplaceAudio")) == false)
 			Main.frame.getContentPane().add(lblMode);
 		
 		caseInternalTc.addActionListener(new ActionListener()
@@ -4165,7 +4097,7 @@ public class VideoPlayerUI {
 			if (Main.btnStart.getText().equals(Main.language.getProperty("btnPauseFunction"))
 			|| Main.btnStart.getText().equals(Main.language.getProperty("btnResumeFunction"))
 			|| Main.btnStart.getText().equals(Main.language.getProperty("btnStopRecording"))
-			|| (Main.btnStart.isEnabled() == false && Main.comboFonctions.getSelectedItem().toString().equals("functionSubtitles")))
+			|| Main.btnStart.isEnabled() == false)
 			{
 				isPiping = true;				
 				setPlayerButtons(false);
@@ -4401,7 +4333,7 @@ public class VideoPlayerUI {
 			btnEdit.setBounds(btnGoToOut.getLocation().x + btnGoToOut.getSize().width + 4, btnGoToOut.getLocation().y, 22, 21);
 			btnReset.setBounds(btnGoToIn.getLocation().x - 22 - 4, btnGoToIn.getLocation().y, 22, 21);
 			
-			if (Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionSubtitles")) || ImageSequence.caseEnableSequence.isSelected())
+			if (ImageSequence.caseEnableSequence.isSelected())
 			{
 				panelForButtons.setBounds(btnPlay.getX(), btnPlay.getY(), (btnStop.getX() + btnStop.getWidth()) - btnPlay.getX(), 21);			
 			}
@@ -4417,7 +4349,7 @@ public class VideoPlayerUI {
 			{
 				showScale.setVisible(false);
 			}
-			else if (Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionSubtitles")) == false && Main.list.getSize() > 0 && isPiping == false && Settings.btnDisableVideoPlayer.isSelected() == false)
+			else if (Main.list.getSize() > 0 && isPiping == false && Settings.btnDisableVideoPlayer.isSelected() == false)
 			{
 				showScale.setVisible(true);
 			}
@@ -4475,7 +4407,7 @@ public class VideoPlayerUI {
 				{
 					VideoPlayerCore.playerFreeze();
 				}
-				else if (fileDuration <= 40 && VideoPlayerCore.frameVideo == null)
+				else if (fileDuration <= 40)
 				{
 					VideoPlayerUtils.loadImage();
 				}

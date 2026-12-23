@@ -170,7 +170,6 @@ import shutterencoder.utils.Utils;
 					//File de rendus
 					if (Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionMerge")) == false
 							&& Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionInsert")) == false
-							&& Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionSubtitles")) == false
 							&& Main.comboFonctions.getSelectedItem().equals("DVD Rip") == false
 							&& Main.comboFonctions.getSelectedItem().equals("Loudness & True Peak") == false
 							&& Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionVideoLevels")) == false
@@ -509,7 +508,6 @@ import shutterencoder.utils.Utils;
 						//File de rendus
 						if (Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionMerge")) == false
 								&& Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionInsert")) == false
-								&& Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionSubtitles")) == false
 								&& Main.comboFonctions.getSelectedItem().equals("DVD Rip") == false
 								&& Main.comboFonctions.getSelectedItem().equals("Loudness & True Peak") == false
 								&& Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionVideoLevels")) == false

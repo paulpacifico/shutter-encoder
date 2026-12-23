@@ -160,7 +160,7 @@ public class ChooseFiles extends Main {
 		    	
 		        boolean hasFiles = fileList.getModel().getSize() > 0;
 		        
-		        if (hasFiles == false && comboFonctions.getSelectedItem().toString().equals(Main.language.getProperty("functionSubtitles")) == false)
+		        if (hasFiles == false)
 				{
 					// Screen record
 					if (inputDeviceIsRunning)
@@ -185,12 +185,12 @@ public class ChooseFiles extends Main {
 					FunctionUtils.watchFolder.setLength(0);
 
 					addToList.setVisible(true);
-					lblFilesEnded.setVisible(false);
-	
+					lblFilesEnded.setVisible(false);				
+					
 					if (FunctionUtils.deleteSRT && subtitlesFilePath != null)
 					{
 						subtitlesFilePath.delete();
-					}						
+					}
 					
 					// H264 Settings
 					if (isLocked == false) {

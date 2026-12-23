@@ -21,9 +21,6 @@ package shutterencoder.ui.videoplayer;
 
 import java.awt.Color;
 import java.awt.Cursor;
-import java.awt.Dimension;
-import java.awt.Image;
-import java.awt.Toolkit;
 import java.awt.image.BufferedImage;
 import java.io.BufferedInputStream;
 import java.io.File;
@@ -41,8 +38,6 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
 import javax.imageio.ImageIO;
-import javax.swing.ImageIcon;
-import javax.swing.JLabel;
 import javax.swing.SwingUtilities;
 
 import com.formdev.flatlaf.extras.FlatSVGIcon;
@@ -61,7 +56,6 @@ import shutterencoder.ui.main.Main;
 import shutterencoder.ui.main.UIController;
 import shutterencoder.ui.others.RenderQueue;
 import shutterencoder.ui.others.Settings;
-import shutterencoder.ui.subtitling.SubtitlesTimeline;
 import shutterencoder.ui.videoplayer.VideoPlayerMultiCuts.CutSegment;
 
 public class VideoPlayerUtils extends VideoPlayerCore {
@@ -241,6 +235,47 @@ public class VideoPlayerUtils extends VideoPlayerCore {
 							
 							fileDuration = FFprobe.totalLength; //Avoid a bug when totalLength is loader somewhere else							
 							
+							//Burn subtitles
+							if (Main.caseAddSubtitles.isSelected())
+							{	
+								if (Main.subtitlesBurn)
+								{
+									Main.autoBurn = true;
+								}
+								else
+									Main.autoEmbed = true;
+								
+								String ext = videoPath.substring(videoPath.lastIndexOf("."));
+																
+								if (new File(videoPath.replace(ext, ".srt")).exists()
+								|| new File (videoPath.replace(ext, ".vtt")).exists()
+								|| new File (videoPath.replace(ext, ".ass")).exists()
+								|| new File (videoPath.replace(ext, ".ssa")).exists()
+								|| new File (videoPath.replace(ext, ".scc")).exists()
+								|| Main.comboSubsSource.getSelectedIndex() != 0)
+								{
+									FunctionUtils.addSubtitles(false);
+									if (loadImageThread != null)
+									{
+										try {
+											loadImageThread.join();
+										} catch (InterruptedException e) {
+										    Thread.currentThread().interrupt();
+										}
+									}						        
+									FunctionUtils.addSubtitles(true);
+								}
+								
+								Main.autoBurn = false;
+								Main.autoEmbed = false;
+								
+								try {
+									FFmpeg.runProcess.join();
+								} catch (InterruptedException e) {
+								    Thread.currentThread().interrupt();
+								}
+							}
+							
 							//IMPORTANT							
 							btnStop.doClick();							
 							Main.fileList.repaint();						
@@ -260,10 +295,14 @@ public class VideoPlayerUtils extends VideoPlayerCore {
 							//Add layers
 							if (Main.caseAddWatermark.isSelected()) {
 								player.add(Main.logo);
-							}
+							}							
 	
-							if (Main.caseAddSubtitles.isSelected() && Main.subtitlesBurn) {
-								player.add(Main.subsCanvas);
+							if (Main.caseAddSubtitles.isSelected()) {
+								
+								String fileName = Main.subtitlesFilePath.getName();
+					    		
+								if (fileName.endsWith(".srt") || fileName.endsWith(".vtt"))					
+									player.add(Main.subsCanvas);
 							}
 	
 							if (Main.caseAddTimecode.isSelected() || Main.caseShowTimecode.isSelected()) {
@@ -316,48 +355,7 @@ public class VideoPlayerUtils extends VideoPlayerCore {
 				    		{
 				    			LibraryUtils.setCropDetect(new File(videoPath));	  
 				    		}
-							
-							//Burn subtitles
-							if (Main.caseAddSubtitles.isSelected())
-							{	
-								if (Main.subtitlesBurn)
-								{
-									Main.autoBurn = true;
-								}
-								else
-									Main.autoEmbed = true;
-								
-								String ext = videoPath.substring(videoPath.lastIndexOf("."));
-																
-								if (new File(videoPath.replace(ext, ".srt")).exists()
-								|| new File (videoPath.replace(ext, ".vtt")).exists()
-								|| new File (videoPath.replace(ext, ".ass")).exists()
-								|| new File (videoPath.replace(ext, ".ssa")).exists()
-								|| new File (videoPath.replace(ext, ".scc")).exists()
-								|| Main.comboSubsSource.getSelectedIndex() != 0)
-								{
-									FunctionUtils.addSubtitles(false);
-									if (loadImageThread != null)
-									{
-										try {
-											loadImageThread.join();
-										} catch (InterruptedException e) {
-										    Thread.currentThread().interrupt();
-										}
-									}						        
-									FunctionUtils.addSubtitles(true);
-								}
-								
-								Main.autoBurn = false;
-								Main.autoEmbed = false;
-								
-								try {
-									FFmpeg.runProcess.join();
-								} catch (InterruptedException e) {
-								    Thread.currentThread().interrupt();
-								}
-							}
-														
+													
 							if ((System.getProperty("os.name").contains("Mac") && Main.arch.equals("x86_64")) || System.getProperty("os.name").contains("Linux"))
 							{
 								if (FFprobe.subtitleStreams != Main.comboSubsSource.getItemCount() - 1)
@@ -368,6 +366,7 @@ public class VideoPlayerUtils extends VideoPlayerCore {
 									{
 										Main.comboSubsSource.addItem(Main.language.getProperty("source") + " #" + (i + 1));
 									}
+									Main.comboSubsSource.addItem(Main.language.getProperty("new"));
 								}
 							}
 							else
@@ -380,6 +379,7 @@ public class VideoPlayerUtils extends VideoPlayerCore {
 									{
 										Main.comboSubsSource.addItem(Main.language.getProperty("source") + " #" + (i + 1));
 									}
+									Main.comboSubsSource.addItem(Main.language.getProperty("new"));
 									Main.comboSubsSource.addItem(Main.language.getProperty("functionTranscribe"));
 								}
 							}
@@ -546,18 +546,7 @@ public class VideoPlayerUtils extends VideoPlayerCore {
 						Main.progressBar.setValue(Main.progressBar.getMaximum());
 					}
 					
-					if (Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionSubtitles")))
-					{
-						caseInH.setVisible(false);
-						caseInM.setVisible(false);
-						caseInS.setVisible(false);
-						caseInF.setVisible(false);
-						caseOutH.setVisible(false);
-						caseOutM.setVisible(false);
-						caseOutS.setVisible(false);
-						caseOutF.setVisible(false);
-					}
-					else if (Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionReplaceAudio")))
+					if (Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionReplaceAudio")))
 					{
 						if (Settings.btnDisableVideoPlayer.isSelected() == false)
 						{
@@ -583,52 +572,7 @@ public class VideoPlayerUtils extends VideoPlayerCore {
 						caseOutF.setVisible(true);
 					}	
 					
-					if (Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionSubtitles")))
-					{						
-						File video = new File(videoPath);
-						String videoWithoutExt = video.getName().substring(0, video.getName().lastIndexOf("."));
-						
-						SubtitlesTimeline.srt = new File(video.getParent() + "/" + videoWithoutExt + ".srt");		
-						SubtitlesTimeline.timelineScrollBar.setMaximum((int) (((totalFrames - 1) * inputFramerateMS) * SubtitlesTimeline.zoom));
-									
-						Dimension dim = Toolkit.getDefaultToolkit().getScreenSize();
-			    		Main.frame.setLocation(Main.frame.getLocation().x , dim.height/3 - Main.frame.getHeight()/2);
-			
-			    		if (Main.caseAddSubtitles.isSelected())
-			    		{
-			    			player.remove(Main.subsCanvas);
-							Main.caseAddSubtitles.setSelected(false);	    	
-			    		}
-							    		    	
-			    		if (SubtitlesTimeline.frame == null) 
-			    		{	    	
-			    			new SubtitlesTimeline();		
-			    		}
-			    		else
-			    		{
-			    			SubtitlesTimeline.frame.setVisible(true);
-			    			SubtitlesTimeline.frame.setLocation((Main.frame.getLocation().x + Main.frame.getWidth() / 2) - SubtitlesTimeline.frame.getWidth() / 2, Main.frame.getLocation().y + Main.frame.getHeight() + 7);
-			    	    	
-							SubtitlesTimeline.subtitlesNumber();					
-							SubtitlesTimeline.timeline.remove(SubtitlesTimeline.waveform);
-							SubtitlesTimeline.repaintTimeline();
-							SubtitlesTimeline.timeline.removeAll();
-							SubtitlesTimeline.setSubtitles(SubtitlesTimeline.srt);	
-			    		}
-			    		
-			    		playerFreeze();	
-			    		
-						Main.btnStart.setEnabled(false);						    		
-						Main.comboFonctions.setEnabled(false);	
-						
-						//IMPORTANT Correct focus bug on Mac
-						Main.frame.setVisible(false);
-						Main.frame.setVisible(true);
-					}
-					else		
-					{
-						resizeAll();
-					}
+					resizeAll();
 							
 					if (Main.fileList.hasFocus() == false)
 					{
@@ -1238,7 +1182,7 @@ public class VideoPlayerUtils extends VideoPlayerCore {
 			{
 				lblDuration.setVisible(false);  
 			}
-			else if (waveformScrollPane.isVisible() && Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionSubtitles")) == false && Main.caseEnableSequence.isSelected() == false)
+			else if (waveformScrollPane.isVisible() && Main.caseEnableSequence.isSelected() == false)
 			{
 	    		lblDuration.setVisible(true);   
 	    		
@@ -1300,28 +1244,6 @@ public class VideoPlayerUtils extends VideoPlayerCore {
 	
 						String start = "";
 						String duration = "";
-						if (Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionSubtitles")))
-						{	
-							do {
-								try {
-									Thread.sleep(10);
-								} catch (InterruptedException e) {}
-							} while (SubtitlesTimeline.frame == null);
-							
-							if (SubtitlesTimeline.waveform == null)
-								SubtitlesTimeline.waveform = new JLabel();	
-							
-							long time = (long) (SubtitlesTimeline.timelineScrollBar.getValue() / SubtitlesTimeline.zoom);
-	
-							String h = Main.formatter.format(Math.floor(time / 1000) / 3600);
-							String m = Main.formatter.format((Math.floor(time / 1000) / 60) % 60);
-							String s = Main.formatter.format(Math.floor(time / 1000) % 60);    		
-							String f = Main.formatterToMs.format(time % 1000);
-							
-							start = " -ss " + h + ":" + m + ":" + s + "." + f;
-							duration = "atrim=duration=" + (SubtitlesTimeline.frame.getWidth() / 100) + ",";								
-							size = (long) (SubtitlesTimeline.frame.getWidth() * 10 * SubtitlesTimeline.zoom);
-						}
 						
 						//IMPORTANT
 						if (size > 549944)
@@ -1354,19 +1276,6 @@ public class VideoPlayerUtils extends VideoPlayerCore {
 						else
 							Main.btnStart.setText(Main.language.getProperty("btnStartFunction"));
 					}
-
-					//add Waveform to Subtitling function
-					if (Main.list.getSize() > 0 && waveform != null && SubtitlesTimeline.frame != null)
-					{
-						if (Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionSubtitles"))) //Ne charge plus l'image si la fenêtre est fermée entre temps
-						{
-							ImageIcon resizedWaveform = new ImageIcon(new ImageIcon(waveform).getImage().getScaledInstance((int) (SubtitlesTimeline.frame.getWidth() * 10 * SubtitlesTimeline.zoom), SubtitlesTimeline.timeline.getHeight(), Image.SCALE_AREA_AVERAGING));
-							
-							SubtitlesTimeline.waveform.setIcon(resizedWaveform);							
-							SubtitlesTimeline.waveform.setBounds(SubtitlesTimeline.timelineScrollBar.getValue(), SubtitlesTimeline.waveform.getY(), (int) (SubtitlesTimeline.frame.getWidth() * 10 * SubtitlesTimeline.zoom), SubtitlesTimeline.timeline.getHeight());
-							SubtitlesTimeline.waveform.repaint();
-						}
-					}
 					
 					addWaveformIsRunning = false;
 					Main.frame.setCursor(Cursor.getPredefinedCursor(Cursor.DEFAULT_CURSOR));
@@ -1398,7 +1307,7 @@ public class VideoPlayerUtils extends VideoPlayerCore {
 	    {
 	        return;
 	    }
-	    
+
 	    //Stop player
 		if (playerIsPlaying())
 		{
@@ -1577,11 +1486,11 @@ public class VideoPlayerUtils extends VideoPlayerCore {
 					//Subtitles are visible only from a video file
 					if (Main.caseAddSubtitles.isSelected())
 					{				
-						generatePreview(Colorimetry.setInputCodec(extension) + " -v quiet -hide_banner" + inputPoint + " -i " + '"' + videoPath + '"' + setFilter(true, true) + " -frames:v 1 -c:v rawvideo -pix_fmt " + outputFormat + " -an -sn -f rawvideo -", playerWidth, playerHeight); 
+						generatePreview(Colorimetry.setInputCodec(extension) + " -v quiet -hide_banner" + inputPoint + " -i " + '"' + videoPath + '"' + setFilter(true, true, 0) + " -frames:v 1 -c:v rawvideo -pix_fmt " + outputFormat + " -an -sn -f rawvideo -", playerWidth, playerHeight); 
 					}
 					else
 					{															
-						generatePreview(" -v quiet -hide_banner -f rawvideo -pixel_format " + colorFormat + " -video_size " + playerWidth + "x" + playerHeight + " -i pipe:0" + setFilter(true, true) + " -frames:v 1 -c:v rawvideo -pix_fmt " + outputFormat + " -f rawvideo -", playerWidth, playerHeight);
+						generatePreview(" -v quiet -hide_banner -f rawvideo -pixel_format " + colorFormat + " -video_size " + playerWidth + "x" + playerHeight + " -i pipe:0" + setFilter(true, true, 0) + " -frames:v 1 -c:v rawvideo -pix_fmt " + outputFormat + " -f rawvideo -", playerWidth, playerHeight);
 					}							
 				}
 	        }

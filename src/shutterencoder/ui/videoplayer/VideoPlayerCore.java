@@ -19,7 +19,6 @@
 
 package shutterencoder.ui.videoplayer;
 
-import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Image;
@@ -35,7 +34,6 @@ import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.ShortBuffer;
-import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -62,6 +60,7 @@ import shutterencoder.functions.settings.ImageAdjustment;
 import shutterencoder.functions.settings.ImageSequence;
 import shutterencoder.functions.settings.Timecode;
 import shutterencoder.functions.settings.Transitions;
+import shutterencoder.functions.settings.Overlay;
 import shutterencoder.functions.utils.FunctionUtils;
 import shutterencoder.functions.utils.Libplacebo;
 import shutterencoder.library.FFmpeg;
@@ -739,11 +738,11 @@ public class VideoPlayerCore extends VideoPlayerUI {
 						}
 						
 						boolean useBuffer = false;
-						if (VideoPlayerUtils.preview != null || Main.caseAddSubtitles.isSelected())
+						if (VideoPlayerUtils.preview != null)
 						{
 							VideoPlayerUtils.preview = null;
 						}					
-						else if (FFprobe.audioOnly == false && (mouseIsPressed || frameControl) && playerIsPlaying() == false && playerCurrentFrame != requestedFrame && freezeFrame == "" && Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionSubtitles")) == false)
+						else if (FFprobe.audioOnly == false && (mouseIsPressed || frameControl) && playerIsPlaying() == false && playerCurrentFrame != requestedFrame && freezeFrame == "")
 						{
 							useBuffer = true;
 						}			
@@ -890,8 +889,6 @@ public class VideoPlayerCore extends VideoPlayerUI {
 										bufferCurrentFrame = 0;
 								}
 							}
-							
-							VideoPlayerOverlay.writeCurrentSubs(requestedFrame, false);
 							
 							playerPlayVideo = false;
 																		
@@ -1050,8 +1047,6 @@ public class VideoPlayerCore extends VideoPlayerUI {
 					
 					playerPlayVideo = false;
 
-					VideoPlayerOverlay.writeCurrentSubs(0, false);
-
 					Future<Process> nextVideoProcess = videoProcessExecutor.submit(() -> startVideoProcess(playerCurrentFrame));
 					
 					if (playerThread != null)
@@ -1156,10 +1151,9 @@ public class VideoPlayerCore extends VideoPlayerUI {
 
 			String gpuDecoding = "";
 			if (Main.comboGPUDecoding.getSelectedItem().toString().equals(Main.language.getProperty("aucun")) == false
-			&& ((mouseIsPressed == false && previousFrame == false) || allowGPUSeeking()) //mouse seeking for heavy videos: NVDEC seeks 4K HEVC ~2x faster than the CPU
-			&& Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionSubtitles")) == false)
+			&& ((mouseIsPressed == false && previousFrame == false) || allowGPUSeeking())) //mouse seeking for heavy videos: NVDEC seeks 4K HEVC ~2x faster than the CPU
 			{
-				gpuDecoding = LibraryUtils.setGPUDevice(setFilter(false, false));
+				gpuDecoding = LibraryUtils.setGPUDevice(setFilter(false, false, inputTime));
 			}
 			
 			String extension = videoPath.substring(videoPath.lastIndexOf("."));	
@@ -1175,11 +1169,11 @@ public class VideoPlayerCore extends VideoPlayerUI {
 					
 				String keyFrames = "";
 				
-				if (framesToSkip > maximumSeek || 0 - framesToSkip > maximumSeek)
+				if ((framesToSkip > maximumSeek || 0 - framesToSkip > maximumSeek) && (inputTime + framesToSkip) < totalFrames)
 				{
 					keyFrames = " -skip_frame nokey";
 				}
-				
+								
 				decodingOptions = format + keyFrames + " -nostdin -flags2 +fast -fflags +nobuffer+flush_packets -err_detect ignore_err";
 				freezeFrame = " -analyzeduration 0 -probesize 32 -frames:v 1";	
 			}
@@ -1193,7 +1187,7 @@ public class VideoPlayerCore extends VideoPlayerUI {
 				colorFormat = "abgr";
 			}
 
-			String cmd = gpuDecoding + Colorimetry.setInputCodec(extension) +" -strict " + Settings.comboStrict.getSelectedItem() + " -v quiet -hide_banner" + decodingOptions + " -ss " + (long) ((double) inputTime * inputFramerateMS) + "ms" + concat + " -i " + '"' + video + '"' + setFilter(false, false) + " -r " + outputFPS + freezeFrame + " -c:v rawvideo -pix_fmt " + colorFormat + " -an -sn -f rawvideo -";
+			String cmd = gpuDecoding + Colorimetry.setInputCodec(extension) +" -strict " + Settings.comboStrict.getSelectedItem() + " -v quiet -hide_banner" + decodingOptions + " -ss " + (long) ((double) inputTime * inputFramerateMS) + "ms" + concat + " -i " + '"' + video + '"' + setFilter(false, false, inputTime) + " -r " + outputFPS + freezeFrame + " -c:v rawvideo -pix_fmt " + colorFormat + " -an -sn -f rawvideo -";
 			
 			String codec = "";
 			if (Settings.btnPreviewOutput.isSelected() && VideoEncoders.setCodec() != ""
@@ -1288,14 +1282,14 @@ public class VideoPlayerCore extends VideoPlayerUI {
 				else
 					codec += '"' + FFmpeg.PathToFFMPEG.replace("\\", "") + '"';
 				
-				codec += " -v quiet -hide_banner -i pipe:0" + setFilter(false, true);
+				codec += " -v quiet -hide_banner -i pipe:0" + setFilter(false, true, inputTime);
 								
 				cmd = device + Colorimetry.setInputCodec(extension) + " -strict " + Settings.comboStrict.getSelectedItem() + " -v quiet -hide_banner -ss " + (long) ((double) inputTime * inputFramerateMS) + "ms" + concat + " -i " + '"' + video + '"' + " -r " + outputFPS +  codec + freezeFrame + " -c:v rawvideo -pix_fmt " + colorFormat + " -an -sn -f rawvideo -";
 			}
 									
 			if (Main.inputDeviceIsRunning)
 			{
-				cmd = " -strict " + Settings.comboStrict.getSelectedItem() + " -v quiet -hide_banner " + RecordInputDevice.setInputDevices() + setFilter(false, false) + " -c:v rawvideo -pix_fmt " + colorFormat + " -an -sn -f rawvideo -";
+				cmd = " -strict " + Settings.comboStrict.getSelectedItem() + " -v quiet -hide_banner " + RecordInputDevice.setInputDevices() + setFilter(false, false, inputTime) + " -c:v rawvideo -pix_fmt " + colorFormat + " -an -sn -f rawvideo -";
 			}
 			
 			//System.out.println(cmd);
@@ -1422,16 +1416,16 @@ public class VideoPlayerCore extends VideoPlayerUI {
 		return FFprobe.audioOnly == false && (FFprobe.imageWidth >= 2560 || FFprobe.imageHeight >= 1440);
 	}
 	
-	protected static String setFilter(boolean noGPU, boolean noDeinterlacing) {
+	protected static String setFilter(boolean noGPU, boolean noDeinterlacing, double inputTime) {
 				
 		if (Settings.btnPreviewOutput.isSelected() || ((mouseIsPressed || previousFrame) && allowGPUSeeking() == false))
 		{
 			noGPU = true;
 		}
-		
+				
 		//Subtitles
 		String background = "" ;
-		if (Main.caseAddSubtitles.isSelected() && Main.subtitlesFile != null && Main.subtitlesFile.toString().substring(Main.subtitlesFile.toString().lastIndexOf(".")).equals(".srt"))
+		if (Main.caseAddSubtitles.isSelected() && Main.subtitlesFilePath != null)
 		{			
 			//Color	
 			if (Main.fontSubsColor != null)
@@ -1465,11 +1459,11 @@ public class VideoPlayerCore extends VideoPlayerUI {
 				background = ",outline=" + Main.outline + ",outlineColour=&H" + Main.subsAlpha + Main.subsHex2 + "&";
 				
 			//Bold
-			if (Main.btnG.getForeground() != Color.BLACK)
+			if (Main.btnG.getForeground().equals(Utils.themeColor))
 				background += ",Bold=1";
 			
 			//Italic
-			if (Main.btnI.getForeground() != Color.BLACK)
+			if (Main.btnI.getForeground().equals(Utils.themeColor))
 				background += ",Italic=1";
 		}
 		
@@ -1561,7 +1555,6 @@ public class VideoPlayerCore extends VideoPlayerUI {
 			filter += "null";
 		}
 		else if (filterGPU && noGPU == false && FFprobe.isRotated == false
-		&& Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionSubtitles")) == false
 		&& Main.comboGPUFilter.getSelectedItem().toString().equals(Main.language.getProperty("aucun")) == false)
 		{
 			//Auto GPU
@@ -1820,15 +1813,10 @@ public class VideoPlayerCore extends VideoPlayerUI {
 		
 		//Close filter
 		filter += '"';
-		
-		//System.out.println(filter);
-				
+			
 		try {
 			
-			if (Main.caseAddSubtitles.isSelected()
-			&& Main.subtitlesBurn
-			&& Main.subtitlesFile.toString().substring(Main.subtitlesFile.toString().lastIndexOf(".")).equals(".srt")
-			&& Files.size(Main.subtitlesFile.toPath()) > 0)
+			if (Main.caseAddSubtitles.isSelected())
 			{						
 				caseVuMeter.setEnabled(false);
 				
@@ -1849,20 +1837,39 @@ public class VideoPlayerCore extends VideoPlayerUI {
 					playerHeight = dim.height;
 				}
 
-				String subtitlesPath = Main.subtitlesFile.toString();
+				String subtitlesPath = Main.subtitlesFilePath.toString();
 				if (System.getProperty("os.name").contains("Windows"))
 				{
-					subtitlesPath = Main.subtitlesFile.getName(); //Only use the name because of the workingDir from the process
+					subtitlesPath = subtitlesPath.replace('\\', '/').replace(":", "\\:");
 				}
-				
-				filter = " -f lavfi -i " + '"' + "color=black@0.0,format=rgba,scale=" + subsWidth + ":" + playerHeight + "+" + subsPosY
-			  			+ ",subtitles='" + subtitlesPath + "':alpha=1:force_style='FontName=" + Main.comboSubsFont.getSelectedItem().toString() + ",FontSize=" + Main.textSubsSize.getText() + ",PrimaryColour=&H" + Main.subsHex + "&" + background + "'" + '"'
-			  			+ " -filter_complex " + '"' + "[0:v]" + filter.replace(" -vf ", "").replace("\"", "") + "[v];[v][1:v]overlay=x=" + (int) ((playerWidth - subsWidth) / 2) + ",scale=" + playerWidth + ":" + playerHeight + '"';	
+							
+				if (inputTime < totalFrames - 1)
+				{				
+					long offsetMicros = Math.round((double) inputTime * 1_000_000d / FFprobe.accurateFPS) + 10;
+					String subsOffset = ",settb=AVTB,setpts=PTS+" + offsetMicros;
+					
+					String fileName = Main.subtitlesFilePath.getName();
+					
+					if (fileName.endsWith(".srt") || fileName.endsWith(".vtt"))
+					{
+						filter = " -f lavfi -i " + '"' + "color=black@0.0:r=" + Overlay.getSubtitlesFramerate(FFprobe.currentFPS) + ",format=rgba,scale=" + subsWidth + ":" + playerHeight + "+" + subsPosY + subsOffset
+					  			+ ",subtitles='" + subtitlesPath + "':alpha=1:force_style='FontName=" + Main.comboSubsFont.getSelectedItem().toString() + ",FontSize=" + Main.textSubsSize.getText() + ",PrimaryColour=&H" + Main.subsHex + "&" + background + "'" + '"'
+					  			+ " -filter_complex " + '"' + "[0:v]" + filter.replace(" -vf ", "").replace("\"", "") + "[v];[v][1:v]overlay=x=" + (int) ((playerWidth - subsWidth) / 2) + ",scale=" + playerWidth + ":" + playerHeight + '"';	
+					}
+					else
+					{
+						filter = " -f lavfi -i " + '"' + "color=black@0.0:r=" + Overlay.getSubtitlesFramerate(FFprobe.currentFPS) + ",format=rgba,scale=" + subsWidth + ":" + playerHeight + "+" + subsPosY + subsOffset
+					  			+ ",subtitles='" + subtitlesPath + "':alpha=1" + '"'
+					  			+ " -filter_complex " + '"' + "[0:v]" + filter.replace(" -vf ", "").replace("\"", "") + "[v];[v][1:v]overlay=x=" + (int) ((playerWidth - subsWidth) / 2) + ",scale=" + playerWidth + ":" + playerHeight + '"';
+					}
+				}
 			}
 			else
 			{
 				caseVuMeter.setEnabled(true);				
 			}
+				
+		//System.out.println(filter);
 			
 		} catch (Exception e) {}
 		

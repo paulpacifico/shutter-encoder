@@ -155,7 +155,6 @@ public class Scaling extends Main {
 						&& comboFonctions.getSelectedItem().equals(language.getProperty("functionInsert")) == false
 						&& comboFonctions.getSelectedItem().equals(language.getProperty("functionTranscribe")) == false
 						&& comboFonctions.getSelectedItem().equals(language.getProperty("functionBlurFaces")) == false
-						&& comboFonctions.getSelectedItem().equals(language.getProperty("functionSubtitles")) == false
 						&& comboFonctions.getSelectedItem().equals("DVD Rip") == false
 						&& comboFonctions.getSelectedItem().equals("Loudness & True Peak") == false
 						&& comboFonctions.getSelectedItem().equals(language.getProperty("functionNormalization")) == false

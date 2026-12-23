@@ -24,14 +24,8 @@ import java.awt.Cursor;
 import java.awt.Image;
 import java.awt.image.BufferedImage;
 import java.io.BufferedInputStream;
-import java.io.BufferedReader;
-import java.io.BufferedWriter;
 import java.io.File;
 import java.io.InputStream;
-import java.nio.charset.Charset;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Paths;
 
 import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
@@ -197,143 +191,6 @@ public class VideoPlayerOverlay extends Main {
 		VideoPlayerUtils.loadImage();
 	}
 	
-	public static void writeSub(String srt, Charset encoding) 
-	{
-		try {
-			
-			VideoPlayerOverlay.writeCurrentSubs(VideoPlayerCore.playerCurrentFrame, true);
-
-		} catch (Exception e) {
-			
-			if (encoding == StandardCharsets.UTF_8)
-			{						
-				writeSub(srt, StandardCharsets.ISO_8859_1);
-			}
-			else					
-			{		
-				Main.caseAddSubtitles.setSelected(false);
-				VideoPlayerUI.player.remove(Main.subsCanvas);
-			}
-		}
-	}
-	
-	public static void writeCurrentSubs(double inputTime, boolean firstSub) {	
-		
-		if (Main.caseAddSubtitles.isSelected() && Main.subtitlesFilePath != null && Main.subtitlesFilePath.exists() && Main.subtitlesFile.toString().substring(Main.subtitlesFile.toString().lastIndexOf(".")).equals(".srt"))
-		{
-			try {
-	
-				BufferedReader bufferedReader = Files.newBufferedReader(Paths.get(Main.subtitlesFilePath.toString()),  StandardCharsets.UTF_8);
-	            BufferedWriter bufferedWriter = Files.newBufferedWriter(Paths.get(Main.subtitlesFile.toString()),  StandardCharsets.UTF_8);
-	            
-	            String line;
-	            int subNumber = 0;
-	            boolean startWriting = false;
-	            double setTime = 0.0;
-	            
-	            while ((line = bufferedReader.readLine()) != null)
-	            {	            	
-	            	//Removes UTF-8 with BOM
-	            	line = line.replace("\uFEFF", "");
-	            	
-	        		if (line.contains("-->") )
-	        		{ 	     	        			
-	            		String split[] = line.split("-->");				
-	            		String inTimecode[] = split[0].replace(",", ":").replace(" ","").split(":");
-	            		String outTimecode[] = split[1].replace(",", ":").replace(" ","").split(":");
-		            		
-	    				int inH = (Integer.parseInt(inTimecode[0])) * 3600;
-	    				int inM = Integer.parseInt(inTimecode[1]) * 60;
-	    				int inS = Integer.parseInt(inTimecode[2]);
-	    				int inF = Integer.parseInt(inTimecode[3]);
-	    				 					
-	    				double subsInTime = (inH + inM + inS) * FFprobe.accurateFPS + inF / VideoPlayerUI.inputFramerateMS;
-	    				setTime = subsInTime;
-	    				
-	    				//Reset player position to the first sub
-	    				if (subNumber == 0 && firstSub)
-	            		{
-	    					break;
-	            		}
-	    				else
-	    				{
-		    				int outH = (Integer.parseInt(outTimecode[0])) * 3600;
-		    				int outM = Integer.parseInt(outTimecode[1]) * 60;
-		    				int outS = Integer.parseInt(outTimecode[2]);
-		    				int outF = Integer.parseInt(outTimecode[3]);
-		    				double subsOuTime = (outH + outM + outS) * FFprobe.accurateFPS + outF / VideoPlayerUI.inputFramerateMS;
-		
-		    				long inOffset = (long) (subsInTime - inputTime);
-							long outOffset = (long) (subsOuTime - inputTime);							    					
-							
-							if (outOffset > 0)
-							{
-			    				if (inOffset < 0)
-			    				{
-			    					inOffset = 0;
-			    				}
-			    				
-								startWriting = true;							
-								subNumber ++;
-		            			
-			             		bufferedWriter.write(String.valueOf(subNumber));
-			             		bufferedWriter.newLine();
-								
-								String iH = Main.formatter.format(Math.floor(inOffset / FFprobe.accurateFPS / 3600));
-								String iM = Main.formatter.format(Math.floor(inOffset / FFprobe.accurateFPS / 60) % 60);
-								String iS = Main.formatter.format(Math.floor(inOffset / FFprobe.accurateFPS) % 60);    		
-								String iF = Main.formatterToMs.format(Math.floor(inOffset % FFprobe.accurateFPS * VideoPlayerUI.inputFramerateMS));
-								
-								String oH = Main.formatter.format(Math.floor(outOffset / FFprobe.accurateFPS / 3600));
-								String oM = Main.formatter.format(Math.floor(outOffset / FFprobe.accurateFPS / 60) % 60);
-								String oS = Main.formatter.format(Math.floor(outOffset / FFprobe.accurateFPS) % 60);    		
-								String oF = Main.formatterToMs.format(Math.floor(outOffset % FFprobe.accurateFPS * VideoPlayerUI.inputFramerateMS));
-												
-								bufferedWriter.write(iH + ":" + iM + ":" + iS + "," + iF + " --> " + oH + ":" + oM + ":" + oS + "," + oF);
-			            		bufferedWriter.newLine();
-							}
-	    				}
-	        		}
-	        		else if (firstSub == false && startWriting && line.contains("-->") == false && line.matches("[0-9]+") == false && line.isEmpty() == false)
-	        		{           			
-	        			if (Main.lblSubsBackground.getText().equals(Main.language.getProperty("lblBackgroundOn")))
-	    					bufferedWriter.write("\\h" + line + "\\h");
-	        			else
-	        				bufferedWriter.write(line);
-	    			
-	        			bufferedWriter.newLine();
-	        		}
-	        		else if (firstSub == false && startWriting && line.isEmpty())
-	        		{
-	        			bufferedWriter.newLine();
-	        		}
-	
-	            } 
-	
-	            bufferedReader.close();  
-	            bufferedWriter.close();
-	            
-	            if (firstSub && VideoPlayerUI.isPiping == false)
-	            {
-		            //Wait setTime thread to finish	
-					if (VideoPlayerCore.setTime != null)
-					{
-						try {
-							VideoPlayerCore.setTime.join();
-						} catch (InterruptedException ex) {
-							ex.printStackTrace();
-							Thread.currentThread().interrupt();
-						}
-					}
-					VideoPlayerCore.playerSetTime(setTime);
-	            }
-	            	            	            
-			} catch (Exception e) {
-				e.printStackTrace();
-			}
-		}
-	}
-		
 	public static boolean loadWatermark(int size) {
 				
 		if (FFprobe.imageWidth != FFprobe.previousImageWidth || FFprobe.imageHeight != FFprobe.previousImageHeight || Main.logoPNG == null)	

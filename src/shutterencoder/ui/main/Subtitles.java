@@ -36,6 +36,10 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionListener;
+import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.Locale;
 
@@ -95,17 +99,29 @@ public class Subtitles extends Main {
 		caseAddSubtitles.addActionListener(new ActionListener() {
 
 			@Override
-			public void actionPerformed(ActionEvent arg0) {				
-				FunctionUtils.addSubtitles(caseAddSubtitles.isSelected());
+			public void actionPerformed(ActionEvent arg0) {		
+				
+				if (comboSubsSource.getSelectedItem().toString().equals(language.getProperty("new")))
+				{
+					createSubtitlesFile();				
+				}
+				else
+				{
+					try {
+						FunctionUtils.addSubtitles(caseAddSubtitles.isSelected());
+					} catch (Exception e) {
+						caseAddSubtitles.setSelected(false);
+				    }	
+				}
 			}
 		});
 
 		if ((System.getProperty("os.name").contains("Mac") && Main.arch.equals("x86_64")) || System.getProperty("os.name").contains("Linux"))
 		{
-			comboSubsSource = new JComboBox<String>(new String[] { language.getProperty("file") });
+			comboSubsSource = new JComboBox<String>(new String[] { language.getProperty("file"), language.getProperty("new") });
 		}
 		else
-			comboSubsSource = new JComboBox<String>(new String[] { language.getProperty("file"), language.getProperty("functionTranscribe") });
+			comboSubsSource = new JComboBox<String>(new String[] { language.getProperty("file"), language.getProperty("new"), language.getProperty("functionTranscribe") });		
 		
 		comboSubsSource.setName("comboSubsSource");	
 		if (System.getProperty("os.name").contains("Mac"))
@@ -131,17 +147,24 @@ public class Subtitles extends Main {
 			public void actionPerformed(ActionEvent arg0) {
 
 				if (caseAddSubtitles.isSelected() && VideoPlayerCore.loadMedia != null && VideoPlayerCore.loadMedia.isAlive() == false) //LoadMedia already load the subs
-				{
-					FunctionUtils.addSubtitles(false);
-					if (VideoPlayerUtils.loadImageThread != null)
+				{					
+					if (comboSubsSource.getSelectedItem().toString().equals(language.getProperty("new"))) //New srt
 					{
-						try {
-							VideoPlayerUtils.loadImageThread.join();
-						} catch (InterruptedException e) {
-						    Thread.currentThread().interrupt();
-						}
+						createSubtitlesFile();						
 					}
-					FunctionUtils.addSubtitles(true);
+					else
+					{						
+						FunctionUtils.addSubtitles(false);
+						if (VideoPlayerUtils.loadImageThread != null)
+						{
+							try {
+								VideoPlayerUtils.loadImageThread.join();
+							} catch (InterruptedException e) {
+							    Thread.currentThread().interrupt();
+							}
+						}
+						FunctionUtils.addSubtitles(true);
+					}
 				}
 				
 			}
@@ -236,6 +259,7 @@ public class Subtitles extends Main {
 
 		btnG = new JButton(Main.language.getProperty("btnG"));
 		btnG.setFont(new Font(Main.boldFont, Font.PLAIN, 13));
+		btnG.setForeground(Color.BLACK);		
 		btnG.setName("btnG");
 		btnG.setBounds(comboSubsFont.getLocation().x + comboSubsFont.getWidth() + 4, comboSubsFont.getY(), 22, 22);
 		grpSubtitles.add(btnG);
@@ -245,7 +269,7 @@ public class Subtitles extends Main {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 
-				if (btnG.getForeground() == Color.BLACK)
+				if (btnG.getForeground().equals(Color.BLACK))
 					btnG.setForeground(Utils.themeColor);
 				else
 					btnG.setForeground(Color.BLACK);
@@ -268,6 +292,7 @@ public class Subtitles extends Main {
 
 		btnI = new JButton("I");
 		btnI.setFont(new Font("Courier New", Font.ITALIC, 13));
+		btnI.setForeground(Color.BLACK);
 		btnI.setName("btnI");
 		btnI.setBounds(btnG.getLocation().x + btnG.getWidth() + 2, comboSubsFont.getY(), 22, 22);
 		grpSubtitles.add(btnI);
@@ -277,7 +302,7 @@ public class Subtitles extends Main {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 
-				if (btnI.getForeground() == Color.BLACK)
+				if (btnI.getForeground().equals(Color.BLACK))
 					btnI.setForeground(Utils.themeColor);
 				else
 					btnI.setForeground(Color.BLACK);
@@ -732,8 +757,6 @@ public class Subtitles extends Main {
 
 					lblSubsOutline.setText(Main.language.getProperty("lblSize"));
 				}
-
-				VideoPlayerOverlay.writeCurrentSubs(VideoPlayerCore.playerCurrentFrame, false);
 			}
 
 			@Override
@@ -951,5 +974,33 @@ public class Subtitles extends Main {
 		}
 		if (comboFonctions.getSelectedItem().toString().equals(language.getProperty("functionRewrap")) == false)
 			comboSubsSource.setEnabled(true);
+	}
+	
+	private static void createSubtitlesFile() {
+		
+		while (list.getSize() == 0 || VideoPlayerCore.videoPath == null)
+		{							
+			try {
+				Thread.sleep(100);
+			} catch (InterruptedException e) {}
+		}
+			
+		String ext = VideoPlayerCore.videoPath.substring(VideoPlayerCore.videoPath.lastIndexOf("."));
+		
+		try {
+	        File srtFile = new File(VideoPlayerCore.videoPath.replace(ext, ".srt"));
+	        
+	        String emptySubtitle =
+	                "1\n" +
+	                "00:00:00,000 --> 00:00:01,000\n" +
+	                language.getProperty("new") +
+	                "\n";
+
+	        Files.writeString(srtFile.toPath(), emptySubtitle, StandardCharsets.UTF_8, StandardOpenOption.CREATE_NEW);
+	    } catch (Exception e) {
+	    	//Ignored
+	    }
+		
+		comboSubsSource.setSelectedIndex(0);
 	}
 }

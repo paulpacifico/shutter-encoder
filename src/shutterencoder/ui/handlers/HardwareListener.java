@@ -61,8 +61,8 @@ public class HardwareListener extends Main {
 
 			public void eventDispatched(AWTEvent event) {
 
-				if (comboFonctions.hasFocus() == false && comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionSubtitles")) == false) {
-					
+				if (comboFonctions.hasFocus() == false)
+				{					
 					KeyEvent ke = (KeyEvent) event;
 
 					if (ke.getID() == KeyEvent.KEY_PRESSED) {
@@ -151,7 +151,7 @@ public class HardwareListener extends Main {
 							//Undo/Redo
 							int menuKeyMask = Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx();
 
-							if (ke.getKeyCode() == KeyEvent.VK_Z)
+							if (ke.getKeyCode() == KeyEvent.VK_Z && Main.caseAddSubtitles.isSelected() == false)
 							{
 							    boolean isMenuKeyPressed = (ke.getModifiersEx() & menuKeyMask) != 0;
 							    boolean isShiftPressed = ke.isShiftDown();
@@ -344,10 +344,7 @@ public class HardwareListener extends Main {
 					return;
 				}
 				
-				if (comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionSubtitles")) == false
-				&& frame.getSize().getHeight() - (btnReset.getLocation().y + btnReset.getHeight()) <= 31
-				|| comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionSubtitles")) == false
-				&& Settings.btnDisableAnimations.isSelected() && top.getY() < 30)
+				if (frame.getSize().getHeight() - (btnReset.getLocation().y + btnReset.getHeight()) <= 31 || Settings.btnDisableAnimations.isSelected() && top.getY() < 30)
 				{	
 					int i = (0 - me.getWheelRotation()) * 20;
 
