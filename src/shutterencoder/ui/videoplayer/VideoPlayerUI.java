@@ -1237,6 +1237,8 @@ public class VideoPlayerUI {
 				{
 					if (VideoPlayerCore.bufferedFrames.size() > 0 || VideoPlayerUtils.preview != null || previousFrame || Main.caseAddSubtitles.isSelected())
 					{				
+						double startFrame = VideoPlayerCore.bufferedFrames.size() > 0 ? VideoPlayerCore.bufferCurrentFrame + 1 : VideoPlayerCore.playerCurrentFrame;
+						
 						if (VideoPlayerCore.bufferedFrames.size() > 0 || VideoPlayerUtils.preview != null)
 						{	
 							//Clear the buffer
@@ -1249,7 +1251,7 @@ public class VideoPlayerUI {
 							previousFrame = false;
 						}
 						
-						VideoPlayerCore.playerSetTime(VideoPlayerCore.playerCurrentFrame);
+						VideoPlayerCore.playerSetTime(startFrame);
 					}
 					
 					//Loop the player
@@ -1365,7 +1367,7 @@ public class VideoPlayerUI {
 					if (VideoPlayerMultiCuts.cutSegments.isEmpty() == false)
 						VideoPlayerMultiCuts.saveCutState();
 					
-					if (VideoPlayerCore.bufferCurrentFrame > 0)
+					if (VideoPlayerCore.bufferedFrames.size() > 0)
 					{
 						VideoPlayerUtils.updateGrpIn(VideoPlayerCore.bufferCurrentFrame);		
 					}
@@ -1501,7 +1503,7 @@ public class VideoPlayerUI {
 					if (VideoPlayerMultiCuts.cutSegments.isEmpty() == false)
 						VideoPlayerMultiCuts.saveCutState();
 					
-					if (VideoPlayerCore.bufferCurrentFrame > 0)
+					if (VideoPlayerCore.bufferedFrames.size() > 0)
 					{
 						VideoPlayerUtils.updateGrpOut(VideoPlayerCore.bufferCurrentFrame + 1);		
 					}
@@ -2223,7 +2225,7 @@ public class VideoPlayerUI {
 	                if (playerMarkIn < 0)
 	                	playerMarkIn = 0;
 	                
-	                double time = VideoPlayerCore.bufferCurrentFrame > 0 ? VideoPlayerCore.bufferCurrentFrame : VideoPlayerCore.playerCurrentFrame;
+	                double time = VideoPlayerCore.bufferedFrames.size() > 0 ? VideoPlayerCore.bufferCurrentFrame : VideoPlayerCore.playerCurrentFrame;
 	                
 	                //Segments painting
 	                if (VideoPlayerMultiCuts.cutSegments.isEmpty() == false)
@@ -2524,7 +2526,7 @@ public class VideoPlayerUI {
 									Thread.sleep(1);
 								} catch (InterruptedException e) {}
 								
-								double inputTime = VideoPlayerCore.bufferCurrentFrame > 0 ? VideoPlayerCore.bufferCurrentFrame - 1: VideoPlayerCore.playerCurrentFrame;
+								double inputTime = VideoPlayerCore.bufferedFrames.size() > 0 ? VideoPlayerCore.bufferCurrentFrame - 1: VideoPlayerCore.playerCurrentFrame;
 								double value = (double) totalFrames * cursorWaveform.getLocation().x / waveformContainer.getSize().width;
 									
 								double target = Math.floor(Timecode.getNTSCtimecode(value));
@@ -2619,7 +2621,7 @@ public class VideoPlayerUI {
 									
 									VideoPlayerCore.dragSegmentIndex = VideoPlayerCore.activeSegmentIndex;
 									
-									double time = VideoPlayerCore.bufferCurrentFrame > 0 ? VideoPlayerCore.bufferCurrentFrame : VideoPlayerCore.playerCurrentFrame;
+									double time = VideoPlayerCore.bufferedFrames.size() > 0 ? VideoPlayerCore.bufferCurrentFrame : VideoPlayerCore.playerCurrentFrame;
 									
 									//Set markers, sliderChange check is to make sure to not change in/out if mouse has been released
 									if (waveformContainer.getCursor().equals(Cursor.getPredefinedCursor(Cursor.W_RESIZE_CURSOR)) && sliderChange)
@@ -2671,7 +2673,7 @@ public class VideoPlayerUI {
 						
 						@Override
 						public void run() {
-
+														
 							//Wait setTime thread to finish	
 							if (VideoPlayerCore.setTime != null)
 							{
@@ -2685,8 +2687,13 @@ public class VideoPlayerUI {
 							
 							mouseIsPressed = false;
 							
-							//Reload the frame to apply bicubic filter			
-							VideoPlayerCore.playerSetTime(VideoPlayerCore.playerCurrentFrame);	
+							//Reload the frame to apply bicubic filter		
+							if (VideoPlayerCore.playerIsPlaying())
+							{
+								VideoPlayerCore.playerSetTime(VideoPlayerCore.playerCurrentFrame + 1);	
+							}
+							else
+								VideoPlayerCore.playerSetTime(VideoPlayerCore.playerCurrentFrame);						
 							
 							//Wait setTime thread to finish	
 							if (VideoPlayerCore.setTime != null)
@@ -2708,7 +2715,7 @@ public class VideoPlayerUI {
 												
 							waveformContainer.setCursor(Cursor.getPredefinedCursor(Cursor.DEFAULT_CURSOR));
 							
-							double time = VideoPlayerCore.bufferCurrentFrame > 0 ? VideoPlayerCore.bufferCurrentFrame : VideoPlayerCore.playerCurrentFrame;
+							double time = VideoPlayerCore.bufferedFrames.size() > 0 ? VideoPlayerCore.bufferCurrentFrame : VideoPlayerCore.playerCurrentFrame;
 							setBtnEdit(time);
 							
 							//FileList
@@ -2848,7 +2855,7 @@ public class VideoPlayerUI {
 
 				VideoPlayerUtils.setMarkers();
 				
-				if (VideoPlayerCore.bufferCurrentFrame > 0)
+				if (VideoPlayerCore.bufferedFrames.size() > 0)
 				{
 					cursorWaveform.setLocation((int) Math.floor((double) (waveformContainer.getWidth() * Timecode.setNTSCtimecode(VideoPlayerCore.bufferCurrentFrame)) / totalFrames), 0);
 				}
@@ -4227,7 +4234,7 @@ public class VideoPlayerUI {
 				}
 				else
 				{
-					cursorWaveform.setLocation((int) Math.floor((double) (waveformContainer.getSize().width * VideoPlayerCore.playerCurrentFrame) / totalFrames), 0);
+					cursorWaveform.setLocation((int) Math.floor((double) (waveformContainer.getWidth() * Timecode.setNTSCtimecode(VideoPlayerCore.playerCurrentFrame)) / totalFrames), 0);
 					cursorHead.setLocation(cursorWaveform.getX() - 5, cursorWaveform.getY());
 				}
 			}

@@ -58,6 +58,8 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
+import javax.swing.event.AncestorEvent;
+import javax.swing.event.AncestorListener;
 import javax.swing.text.JTextComponent;
 
 import shutterencoder.functions.settings.Timecode;
@@ -844,19 +846,41 @@ public final class VideoPlayerSubtitles {
 		select(edited);
 		commit();
 	}
-
+	
 	/** Returns null when cancelled or left empty. */
 	private static String askText(String title, String current) {
 		JTextArea area = new JTextArea(current, 3, 30);
 		area.setLineWrap(true);
 		area.setWrapStyleWord(true);
 
-		int answer = JOptionPane.showConfirmDialog(Main.frame, new JScrollPane(area), title,
-				JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+		area.addAncestorListener(new AncestorListener() {
+			@Override
+			public void ancestorAdded(AncestorEvent event) {
+				SwingUtilities.invokeLater(() -> {
+					area.requestFocusInWindow();
+					area.selectAll();
+				});
+				area.removeAncestorListener(this);
+			}
+
+			@Override
+			public void ancestorRemoved(AncestorEvent event) {}
+
+			@Override
+			public void ancestorMoved(AncestorEvent event) {}
+		});
+
+		int answer = JOptionPane.showConfirmDialog(
+				Main.frame,
+				new JScrollPane(area),
+				title,
+				JOptionPane.OK_CANCEL_OPTION,
+				JOptionPane.PLAIN_MESSAGE
+		);
 
 		// Blank lines would split the subtitle
 		String text = area.getText().trim().replaceAll("(\\R\\s*)+", "\n");
-		return answer == JOptionPane.OK_OPTION && text.isEmpty() == false ? text : null;
+		return answer == JOptionPane.OK_OPTION && !text.isEmpty() ? text : null;
 	}
 
 	/** Line breaks as the format writes them. */

@@ -103,7 +103,9 @@ public class Subtitles extends Main {
 				
 				if (comboSubsSource.getSelectedItem().toString().equals(language.getProperty("new")))
 				{
-					createSubtitlesFile();				
+					createSubtitlesFile();			
+					
+					
 				}
 				else
 				{

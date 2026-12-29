@@ -1128,21 +1128,10 @@ public class Settings {
 		donate.addMouseListener(new MouseListener() {
 
 			@Override
-			public void mouseClicked(MouseEvent arg0) {
-				
+			public void mouseClicked(MouseEvent arg0) {				
 				try {
-					
-					if (Main.getLanguage.equals(Locale.of("fr").getDisplayLanguage())
-					|| Main.getLanguage.equals(Locale.of("it").getDisplayLanguage())
-					|| Main.getLanguage.equals(Locale.of("es").getDisplayLanguage()))
-					{
-						Desktop.getDesktop().browse(new URI("https://www.paypal.com/donate/?cmd=_donations&business=paulpacifico974@gmail.com&item_name=Shutter+Encoder&currency_code=EUR"));
-					}
-					else
-						Desktop.getDesktop().browse(new URI("https://www.paypal.com/donate/?cmd=_donations&business=paulpacifico974@gmail.com&item_name=Shutter+Encoder&currency_code=USD"));
-						
-				
-				} catch (IOException | URISyntaxException e) {}
+		            Desktop.getDesktop().browse(new URI("https://donate.stripe.com/28o29m0QwfRZ4U0cMM"));
+		        } catch (IOException | URISyntaxException e) {}
 			}
 
 			@Override

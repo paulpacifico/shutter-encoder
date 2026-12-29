@@ -132,6 +132,8 @@ public class VideoPlayerUtils extends VideoPlayerCore {
 								btnPlay.doClick();
 							}
 							
+							playerStop();
+
 							//Stop generating image from loadImage()
 							if (processLoadImage != null && processLoadImage.isAlive())
 					        {
@@ -982,7 +984,7 @@ public class VideoPlayerUtils extends VideoPlayerCore {
 			
 			if (VideoPlayerMultiCuts.cutSegments.isEmpty() == false)
 			{
-				double time = bufferCurrentFrame > 0 ? bufferCurrentFrame : playerCurrentFrame;
+				double time = bufferedFrames.size() > 0 ? bufferCurrentFrame : playerCurrentFrame;
 				
 				CutSegment previousSegment = activeSegmentIndex > 0 ? VideoPlayerMultiCuts.cutSegments.get(activeSegmentIndex - 1) : null;
 				CutSegment activeSegment = VideoPlayerMultiCuts.cutSegments.get(activeSegmentIndex);				
@@ -1062,7 +1064,7 @@ public class VideoPlayerUtils extends VideoPlayerCore {
 	}
 
 	public static void getTimePoint(double inputTime) {	
-				
+						
 		if (inputTime >= totalFrames)
 		{
 			sliderChange = true;
@@ -1075,13 +1077,12 @@ public class VideoPlayerUtils extends VideoPlayerCore {
 		}
 		
 		if (playerVideo != null && inputTime - offset < totalFrames)
-		{    	    		
+		{   			
 			if (waveformContainer.getCursor().equals(Cursor.getPredefinedCursor(Cursor.W_RESIZE_CURSOR)) && mouseIsPressed)
 			{
 				updateGrpIn(inputTime - offset);
 			}			
-			
-			if (waveformContainer.getCursor().equals(Cursor.getPredefinedCursor(Cursor.E_RESIZE_CURSOR)) && mouseIsPressed)
+			else if (waveformContainer.getCursor().equals(Cursor.getPredefinedCursor(Cursor.E_RESIZE_CURSOR)) && mouseIsPressed)
 			{
 				updateGrpOut(inputTime - offset + 1);
 			}
@@ -1125,7 +1126,7 @@ public class VideoPlayerUtils extends VideoPlayerCore {
 							cursorHead.setLocation(cursorWaveform.getX() - 5, cursorWaveform.getY());
 						}
 						else if (newValue != cursorWaveform.getX()) //Only refresh when the value is different
-						{					
+						{
 							cursorWaveform.setLocation(newValue, 0);
 							cursorHead.setLocation(cursorWaveform.getX() - 5, cursorWaveform.getY());
 						}
@@ -1142,12 +1143,12 @@ public class VideoPlayerUtils extends VideoPlayerCore {
 				}
 			}    
 		}
-		
+
 		if (inputTime - offset >= totalFrames - 1)
 		{
 			btnPlay.setIcon(new FlatSVGIcon("resources/play.svg", 15, 15));
 			btnPlay.setName("play");
-		}			
+		}
 	}
 
 	public static void totalDuration() {	
@@ -1167,7 +1168,7 @@ public class VideoPlayerUtils extends VideoPlayerCore {
 			double totalIn =  (inH * 3600 + inM * 60 + inS) * getFPS() + inF;
 			double totalOut = (outH * 3600 + outM * 60 + outS) * getFPS() + outF;
 			double total = (double) Math.ceil(Timecode.getDropFrameTimecode(totalOut) - Timecode.getDropFrameTimecode(totalIn));
-			
+						
 			durationH = (int) Math.floor(Timecode.setDropFrameTimecode(total) / getFPS() / 3600);
 			durationM = (int) Math.floor(Timecode.setDropFrameTimecode(total) / getFPS() / 60) % 60;
 			durationS = (int) Math.floor(Timecode.setDropFrameTimecode(total) / getFPS()) % 60;
@@ -1186,7 +1187,7 @@ public class VideoPlayerUtils extends VideoPlayerCore {
 			{
 	    		lblDuration.setVisible(true);   
 	    		
-	    		//Durée H264
+	    		//FileSize
 	    		switch (Main.comboFonctions.getSelectedItem().toString())
 	    		{
 					case "H.264":
@@ -1204,7 +1205,6 @@ public class VideoPlayerUtils extends VideoPlayerCore {
 					case "Blu-ray":
 	
 			    	    FFprobe.setFilesize();
-			    	    
 		    	     break;
 	    		}
 			}

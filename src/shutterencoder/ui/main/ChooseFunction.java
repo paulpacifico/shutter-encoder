@@ -484,6 +484,8 @@ public class ChooseFunction extends Main {
 								|| comboFilter.getEditor().getItem().toString().contains(".") == false) {
 							JOptionPane.showMessageDialog(frame, language.getProperty("chooseExtension"),
 									language.getProperty("extensionError"), JOptionPane.INFORMATION_MESSAGE);
+							
+							btnStart.setEnabled(true);
 						} else
 							Command.main();
 
@@ -496,73 +498,106 @@ public class ChooseFunction extends Main {
 									Main.language.getProperty("dragFolderToDestination"),
 									Main.language.getProperty("chooseDestinationFolder"),
 									JOptionPane.INFORMATION_MESSAGE);
-						} else {
+							
+							btnStart.setEnabled(true);
+						}
+						else
+						{
 							if (inputDeviceIsRunning) {
 								VideoPlayerCore.playerStop();
 							}
 
 							String function = comboFonctions.getSelectedItem().toString();
 							if (language.getProperty("functionCut").equals(function)) {
-								if (inputDeviceIsRunning) {
+								if (inputDeviceIsRunning)
+								{
 									JOptionPane.showMessageDialog(frame,
 											language.getProperty("incompatibleInputDevice"),
 											language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
-								} else
+									
+									btnStart.setEnabled(true);
+								}
+								else
 									Rewrap.main();
+								
 							} else if ("WAV".equals(function) || "MP3".equals(function) || "AC3".equals(function)
 									|| "Opus".equals(function) || "Vorbis".equals(function) || "AIFF".equals(function)
 									|| "FLAC".equals(function) || "ALAC".equals(function) || "AAC".equals(function)
 									|| "Dolby Digital Plus".equals(function) || "Dolby TrueHD".equals(function)) {
 								if (inputDeviceIsRunning)
+								{
 									JOptionPane.showMessageDialog(frame,
 											language.getProperty("incompatibleInputDevice"),
 											language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
+								
+									btnStart.setEnabled(true);
+								}
 								else
 									AudioEncoders.main();
 
-							} else if ("Loudness & True Peak".equals(function)) {
+							} else if ("Loudness & True Peak".equals(function))
+							{
 								if (inputDeviceIsRunning)
+								{
 									JOptionPane.showMessageDialog(frame,
 											language.getProperty("incompatibleInputDevice"),
 											language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
+									
+									btnStart.setEnabled(true);
+								}
 								else
 									LoudnessTruePeak.main();
-							} else if (language.getProperty("functionMerge").equals(function)) {
+								
+							} else if (language.getProperty("functionMerge").equals(function))
+							{
 								if (inputDeviceIsRunning)
+								{
 									JOptionPane.showMessageDialog(frame,
 											language.getProperty("incompatibleInputDevice"),
 											language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
-								else if (scanIsRunning)
+									
+									btnStart.setEnabled(true);
+								}
+								else if (scanIsRunning) {
 									JOptionPane.showMessageDialog(frame, language.getProperty("scanIncompatible"),
 											language.getProperty("scanActivated"), JOptionPane.ERROR_MESSAGE);
-								else
+									
+									btnStart.setEnabled(true);
+								} else
 									Merge.main();
 							} else if (language.getProperty("functionExtract").equals(function)) {
-								if (inputDeviceIsRunning)
+								if (inputDeviceIsRunning) {
 									JOptionPane.showMessageDialog(frame,
 											language.getProperty("incompatibleInputDevice"),
 											language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
-								else if (comboFilter.getSelectedItem().toString()
-										.equals(language.getProperty("setAll")))
+									
+									btnStart.setEnabled(true);
+								} else if (comboFilter.getSelectedItem().toString().equals(language.getProperty("setAll")))
 									Extract.extractAll();
 								else
 									Extract.main();
 							} else if (language.getProperty("functionConform").equals(function)) {
-								if (inputDeviceIsRunning)
+								if (inputDeviceIsRunning) {
 									JOptionPane.showMessageDialog(frame,
 											language.getProperty("incompatibleInputDevice"),
 											language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
-								else
+								
+									btnStart.setEnabled(true);
+								} else
 									Conform.main();
 							} else if (language.getProperty("functionInsert").equals(function)) {
-								if (inputDeviceIsRunning)
+								if (inputDeviceIsRunning) {
 									JOptionPane.showMessageDialog(frame,
 											language.getProperty("incompatibleInputDevice"),
 											language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
-								else if (scanIsRunning)
+									
+									btnStart.setEnabled(true);
+								} else if (scanIsRunning) {
 									JOptionPane.showMessageDialog(frame, language.getProperty("scanIncompatible"),
 											language.getProperty("scanActivated"), JOptionPane.ERROR_MESSAGE);
-								else
+									
+									btnStart.setEnabled(true);
+								} else
 									VideoInserts.main();
 							} else if (language.getProperty("functionSeparation").equals(function)) {
 								
@@ -571,6 +606,8 @@ public class ChooseFunction extends Main {
 									JOptionPane.showMessageDialog(frame,								
 									language.getProperty("incompatibleInputDevice"),
 									language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
+									
+									btnStart.setEnabled(true);
 								}
 								else
 								{
@@ -584,6 +621,8 @@ public class ChooseFunction extends Main {
 									JOptionPane.showMessageDialog(frame,								
 									language.getProperty("incompatibleInputDevice"),
 									language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
+
+									btnStart.setEnabled(true);
 								}
 								else
 									Transcribe.main();							
@@ -595,6 +634,8 @@ public class ChooseFunction extends Main {
 									JOptionPane.showMessageDialog(frame,								
 									language.getProperty("incompatibleInputDevice"),
 									language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
+									
+									btnStart.setEnabled(true);
 								}
 								else
 									Translate.main();	
@@ -606,6 +647,8 @@ public class ChooseFunction extends Main {
 									JOptionPane.showMessageDialog(frame,								
 									language.getProperty("incompatibleInputDevice"),
 									language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
+									
+									btnStart.setEnabled(true);
 								}
 								else
 									Colorize.main();
@@ -617,6 +660,8 @@ public class ChooseFunction extends Main {
 									JOptionPane.showMessageDialog(frame,								
 									language.getProperty("incompatibleInputDevice"),
 									language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
+									
+									btnStart.setEnabled(true);
 								}		
 								else
 									BlurFaces.main();
@@ -628,37 +673,58 @@ public class ChooseFunction extends Main {
 									JOptionPane.showMessageDialog(frame,								
 									language.getProperty("incompatibleInputDevice"),
 									language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
+									
+									btnStart.setEnabled(true);
 								}
 								else
 									BackgroundRemover.main();							
 							}
 							else if (language.getProperty("functionReplaceAudio").equals(function)) {
-								if (inputDeviceIsRunning)
+								if (inputDeviceIsRunning) {
 									JOptionPane.showMessageDialog(frame,
 											language.getProperty("incompatibleInputDevice"),
 											language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
-								else if (scanIsRunning)
+									
+									btnStart.setEnabled(true);
+								} else if (scanIsRunning) {
 									JOptionPane.showMessageDialog(frame, language.getProperty("scanIncompatible"),
 											language.getProperty("scanActivated"), JOptionPane.ERROR_MESSAGE);
-								else {
+									
+									btnStart.setEnabled(true);
+								} else {
 									ReplaceAudio.setStreams();
 								}
 
-							} else if (language.getProperty("functionNormalization").equals(function)) {
+							} else if (language.getProperty("functionNormalization").equals(function))
+							{
 								if (inputDeviceIsRunning)
+								{
 									JOptionPane.showMessageDialog(frame,
 											language.getProperty("incompatibleInputDevice"),
 											language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
+								
+									btnStart.setEnabled(true);
+								}
 								else
 									AudioNormalization.main(new File(""));
-							} else if (language.getProperty("functionSceneDetection").equals(function)) {
+								
+							} else if (language.getProperty("functionSceneDetection").equals(function))
+							{
 								if (inputDeviceIsRunning)
+								{
 									JOptionPane.showMessageDialog(frame,
 											language.getProperty("incompatibleInputDevice"),
 											language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
+								
+									btnStart.setEnabled(true);
+								}
 								else if (scanIsRunning)
+								{
 									JOptionPane.showMessageDialog(frame, language.getProperty("scanIncompatible"),
 											language.getProperty("scanActivated"), JOptionPane.ERROR_MESSAGE);
+									
+									btnStart.setEnabled(true);
+								}
 								else {
 									if (SceneDetection.frame == null)
 										new SceneDetection(true);
@@ -667,13 +733,18 @@ public class ChooseFunction extends Main {
 										SceneDetection.btnAnalyze.doClick();
 									}
 								}
-							} else if (language.getProperty("functionBlackDetection").equals(function)) {
+							} else if (language.getProperty("functionBlackDetection").equals(function))
+							{
 								if (inputDeviceIsRunning)
+								{
 									JOptionPane.showMessageDialog(frame,
 											language.getProperty("incompatibleInputDevice"),
 											language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
-								else
+									
+									btnStart.setEnabled(true);
+								} else
 									BlackDetection.main();
+								
 							} else if (language.getProperty("functionOfflineDetection").equals(function)) {
 
 								Object[] options = { "Avid", "Davinci", "Premiere", "Custom" };
@@ -728,18 +799,26 @@ public class ChooseFunction extends Main {
 							} else if ("VMAF".equals(function)) {
 
 								if (inputDeviceIsRunning)
+								{
 									JOptionPane.showMessageDialog(frame,
 											language.getProperty("incompatibleInputDevice"),
 											language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
+									
+									btnStart.setEnabled(true);
+								}
 								else
 									VMAF.main();
 
 							} else if ("FrameMD5".equals(function)) {
 
 								if (inputDeviceIsRunning)
+								{
 									JOptionPane.showMessageDialog(frame,
 											language.getProperty("incompatibleInputDevice"),
 											language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
+									
+									btnStart.setEnabled(true);
+								}
 								else
 									FrameMD5.main();
 
@@ -757,26 +836,42 @@ public class ChooseFunction extends Main {
 
 							} else if ("DVD".equals(function)) {
 								if (inputDeviceIsRunning)
+								{
 									JOptionPane.showMessageDialog(frame,
 											language.getProperty("incompatibleInputDevice"),
 											language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
+									
+									btnStart.setEnabled(true);
+								} 
 								else
 									VideoEncoders.main();
+								
 							} else if ("Blu-ray".equals(function)) {
 								if (inputDeviceIsRunning)
+								{
 									JOptionPane.showMessageDialog(frame,
 											language.getProperty("incompatibleInputDevice"),
 											language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
+									
+									btnStart.setEnabled(true);
+								}
 								else
 									VideoEncoders.main();
+								
 							} else if (language.getProperty("functionPicture").equals(function)
-									|| "JPEG".equals(function) || "JPEG XL".equals(function)) {
+									|| "JPEG".equals(function) || "JPEG XL".equals(function))
+							{
 								Picture.main(true, false);
-							} else if (language.getProperty("functionRewrap").equals(function)) {
-								if (inputDeviceIsRunning) {
+							}
+							else if (language.getProperty("functionRewrap").equals(function))
+							{
+								if (inputDeviceIsRunning)
+								{
 									JOptionPane.showMessageDialog(frame,
 											language.getProperty("incompatibleInputDevice"),
 											language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
+									
+									btnStart.setEnabled(true);
 								} else
 									Rewrap.main();
 							}
@@ -794,15 +889,25 @@ public class ChooseFunction extends Main {
 						new VideoWeb();
 						frame.setOpacity(1.0f);										
 						
-					} else if (comboFonctions.getSelectedItem().equals("DVD Rip")
-							&& btnStart.getText().equals(language.getProperty("btnStartFunction"))) {
+					}
+					else if (comboFonctions.getSelectedItem().equals("DVD Rip") && btnStart.getText().equals(language.getProperty("btnStartFunction")))
+					{
 						if (inputDeviceIsRunning)
+						{
 							JOptionPane.showMessageDialog(frame, language.getProperty("incompatibleInputDevice"),
 									language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
+							
+							btnStart.setEnabled(true);
+						}
 						else if (scanIsRunning)
+						{
 							JOptionPane.showMessageDialog(frame, language.getProperty("scanIncompatible"),
 									language.getProperty("scanActivated"), JOptionPane.ERROR_MESSAGE);
-						else {
+							
+							btnStart.setEnabled(true);
+						}
+						else
+						{
 							UIController.disableAll();
 							DVDRIP.main();
 						}

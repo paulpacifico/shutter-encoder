@@ -47,6 +47,7 @@ import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.DataLine;
 import javax.sound.sampled.FloatControl;
 import javax.sound.sampled.Mixer;
+import javax.sound.sampled.LineUnavailableException;
 import javax.sound.sampled.SourceDataLine;
 
 import com.formdev.flatlaf.extras.FlatSVGIcon;
@@ -86,7 +87,9 @@ public class VideoPlayerCore extends VideoPlayerUI {
     private static InputStream audio = null;	
     private static AudioInputStream audioInputStream = null;
     public static Mixer audioHardwareOutput;
-    private static SourceDataLine line;
+    private static final Object audioLineLock = new Object();
+    private static volatile SourceDataLine line;
+    private static long audioLineGeneration;
     public static FloatControl gainControl;
     private static double offsetVideo = 0f;
     private static double offsetAudio = 0f;
@@ -163,6 +166,12 @@ public class VideoPlayerCore extends VideoPlayerUI {
 	    	return;
 		}
 
+        SourceDataLine sessionOutput = null;
+        final long audioGeneration;
+        synchronized (audioLineLock) {
+            audioGeneration = audioLineGeneration;
+        }
+
 	    try {
 	    	
 	        //VIDEO STREAM
@@ -189,24 +198,30 @@ public class VideoPlayerCore extends VideoPlayerUI {
 				    AudioFormat audioFormat = audioInputStream.getFormat();
 			        DataLine.Info info = new DataLine.Info(SourceDataLine.class,audioFormat);
 			        
-			        line = (SourceDataLine) AudioSystem.getLine(info);
-			        if (audioHardwareOutput != null)
-			        {
-			        	line = (SourceDataLine) audioHardwareOutput.getLine(info);
-			        }			        	
-			        
-		            line.open(audioFormat);
-		            gainControl = (FloatControl) line.getControl(FloatControl.Type.MASTER_GAIN);
-		            
-		            float gain = (float) sliderVolume.getValue() / 100;   
-		            float dB = (float) ((float) (Math.log(gain) / Math.log(10.0) * 20.0) + ((float) sliderVolume.getValue() / ((float) 100 / 6)));
-			        gainControl.setValue(dB);
-			        			        
-		            line.start();	
-					
-				} catch (Exception e) {}
+                    synchronized (audioLineLock) {
+                        if (audioGeneration == audioLineGeneration) {
+                            closePlaybackLine();
+                            SourceDataLine output = openAudioLine(audioFormat, info);
+                            boolean started = false;
+                            try {
+                                FloatControl control = (FloatControl) output.getControl(FloatControl.Type.MASTER_GAIN);
+                                setPreviewGain(control);
+                                output.start();
+                                gainControl = control;
+                                line = output;
+                                sessionOutput = output;
+                                started = true;
+                            } finally {
+                                if (!started) {
+                                    output.close();
+                                }
+                            }
+                        }
+                    }
+                } catch (Exception e) {}
 			}
 			
+            final SourceDataLine playbackLine = sessionOutput;
 			synchronized (playerLock)
 			{				
 				//Video thread
@@ -255,7 +270,9 @@ public class VideoPlayerCore extends VideoPlayerUI {
 	
 									if (playerIsPlaying())
 									{
+										double previousFrame = playerCurrentFrame;
 										updateCurrentFrame();
+										stopAtMarkOut(previousFrame);
 									}
 									else if (mouseIsPressed || frameControl) //The first condition stop playerCurrentFrame being updated if the max duration is reached
 									{
@@ -295,7 +312,9 @@ public class VideoPlayerCore extends VideoPlayerUI {
 								}
 							}   
 							else
-							{																							
+							{								
+								cursorCurrentFrame.setLocation(cursorWaveform.getX(), 0);
+								
 								//IMPORTANT reduce CPU usage
 								do {
 									try {
@@ -305,6 +324,8 @@ public class VideoPlayerCore extends VideoPlayerUI {
 							}
 						} while (playerVideo.isAlive());
 						
+						playerRepaint();
+						
 						try {
 							video.close();
 						} catch (IOException e) {}		
@@ -312,7 +333,7 @@ public class VideoPlayerCore extends VideoPlayerUI {
 							videoInputStream.close();
 						} catch (IOException e) {}
 						
-						if (audio != null && audioInputStream != null && closeAudioStream)	       
+						if (playbackLine != null && audio != null && audioInputStream != null && closeAudioStream)	       
 						{						
 							try {
 								audio.close();
@@ -320,7 +341,7 @@ public class VideoPlayerCore extends VideoPlayerUI {
 							try {
 								audioInputStream.close();
 							} catch (IOException e) {}
-							line.flush();
+							playbackLine.flush();
 						}
 					}
 					
@@ -384,7 +405,7 @@ public class VideoPlayerCore extends VideoPlayerUI {
 									}
 									
 									//Audio volume	
-									if (audioInputStream != null && audioSetTimeIsRunning == false && ((casePlaySound.isSelected() || playerIsPlaying()) && (mouseIsPressed == false || FFprobe.audioOnly)))					       
+									if (playbackLine != null && audioInputStream != null && audioSetTimeIsRunning == false && ((casePlaySound.isSelected() || playerIsPlaying()) && (mouseIsPressed == false || FFprobe.audioOnly)))					       
 									{										
 										closeAudioStream = true;
 				
@@ -398,15 +419,15 @@ public class VideoPlayerCore extends VideoPlayerUI {
 													bytesRead = audioInputStream.read(buffer, 0, buffer.length);
 													
 													if (playerIsPlaying() || inputTime > 0)
-														line.write(buffer, 0, bytesRead);
+														playbackLine.write(buffer, 0, bytesRead);
 									        		
 													if (playerPlayVideo && FFprobe.audioOnly == false)
 													{
 														if (audioSetTimeIsRunning)
-															inputVideoFrameToSeconds = (double) playerCurrentFrame / FFprobe.accurateFPS - (double) line.getLongFramePosition() / 48000;
+															inputVideoFrameToSeconds = (double) playerCurrentFrame / FFprobe.accurateFPS - (double) playbackLine.getLongFramePosition() / 48000;
 														
 														double videoClock = (double) ((double) playerCurrentFrame / FFprobe.accurateFPS) * 1000;
-														double audioClock = (double) ((double) line.getLongFramePosition() / 48000 + inputVideoFrameToSeconds) * 1000;
+														double audioClock = (double) ((double) playbackLine.getLongFramePosition() / 48000 + inputVideoFrameToSeconds) * 1000;
 														double delay = (audioClock - videoClock);
 																									
 														if (delay >= 50) //When the unsync is more than 50ms
@@ -415,8 +436,8 @@ public class VideoPlayerCore extends VideoPlayerUI {
 																Thread.sleep(Math.round(delay));
 															} catch (InterruptedException e) {}	
 											            	
-											            	if (line != null)
-											    				line.flush();
+											            	if (playbackLine != null)
+											    				playbackLine.flush();
 														}
 													}
 									        		
@@ -438,9 +459,9 @@ public class VideoPlayerCore extends VideoPlayerUI {
 								}
 								else
 								{									
-									if (line != null && closeAudioStream && sliderChange == false && frameControl == false)		       
+									if (playbackLine != null && closeAudioStream && sliderChange == false && frameControl == false)		       
 									{
-										line.flush();	
+										playbackLine.flush();	
 									}
 																
 									//IMPORTANT reduce CPU usage
@@ -569,62 +590,83 @@ public class VideoPlayerCore extends VideoPlayerUI {
 	    return new BufferedImage(cm, raster, isAlphaPremultiplied, null);
 	}
 	
-	private static void playerPlayAudioOnly(double inputTime) {
+    private static SourceDataLine openAudioLine(AudioFormat format, DataLine.Info info)
+            throws LineUnavailableException {
+        SourceDataLine output = (SourceDataLine) (audioHardwareOutput == null
+                ? AudioSystem.getLine(info)
+                : audioHardwareOutput.getLine(info));
+        try {
+            output.open(format);
+            return output;
+        } catch (LineUnavailableException | RuntimeException e) {
+            output.close();
+            throw e;
+        }
+    }
 
-		if (casePlaySound.isSelected() && FFprobe.hasAudio && mouseIsPressed == false)
-		{		
-			if (line != null)
-				line.flush();
-			
-			try {	
-				
-				ProcessBuilder pba = new ProcessBuilder(formatCommand(setAudioCommand(inputTime, true)));
-				pba.redirectError(ProcessBuilder.Redirect.DISCARD);
-				Process playerAudio = pba.start();			
-					
-				InputStream audio = playerAudio.getInputStream();							
-				AudioInputStream audioInputStream = AudioSystem.getAudioInputStream(audio);		    
-			    AudioFormat audioFormat = audioInputStream.getFormat();
-		        DataLine.Info info = new DataLine.Info(SourceDataLine.class,audioFormat);
-		        
-		        SourceDataLine line = (SourceDataLine) AudioSystem.getLine(info);
-		        if (audioHardwareOutput != null)
-		        {
-		        	line = (SourceDataLine) audioHardwareOutput.getLine(info);
-		        }
-		        
-	            line.open(audioFormat);
-	            FloatControl gainControl = (FloatControl) line.getControl(FloatControl.Type.MASTER_GAIN);
-	            line.start();	
-	            
-	            byte bytes[] = new byte[4096];
-	            int bytesRead = 0;
-	            
-				float gain = (float) sliderVolume.getValue() / 100;   
-				float dB = (float) ((float) (Math.log(gain) / Math.log(10.0) * 20.0) + ((float) sliderVolume.getValue() / ((float) 100 / 6)));
-		        
-		        gainControl.setValue(dB);		        
-		        bytesRead = audioInputStream.read(bytes, 0, bytes.length);
-        		line.write(bytes, 0, bytesRead);
+    private static void setPreviewGain(FloatControl control) {
+        float gain = (float) sliderVolume.getValue() / 100;
+        float dB = (float) ((Math.log(gain) / Math.log(10.0) * 20.0)
+                + ((float) sliderVolume.getValue() / ((float) 100 / 6)));
+        control.setValue(dB);
+    }
 
-				try {
-					audio.close();
-				} catch (IOException e) {}
-				try {
-					audioInputStream.close();
-				} catch (IOException e) {}
-				
-				playerAudio.destroyForcibly();
+    // Call with audioLineLock held.
+    private static void closePlaybackLine() {
+        SourceDataLine output = line;
+        line = null;
+        gainControl = null;
+        if (output != null) {
+            output.close();
+        }
+    }
 
-			} catch (Exception e) {
-				e.printStackTrace();
-			}
-		}
-	}
-	
+    private static void playerPlayAudioOnly(double inputTime) {
+        if (!casePlaySound.isSelected() || !FFprobe.hasAudio || mouseIsPressed) {
+            return;
+        }
+
+        SourceDataLine playbackOutput = line;
+        if (playbackOutput != null) {
+            playbackOutput.flush();
+        }
+
+        Process decoder = null;
+        try {
+            ProcessBuilder builder = new ProcessBuilder(formatCommand(setAudioCommand(inputTime, true)));
+            builder.redirectError(ProcessBuilder.Redirect.DISCARD);
+            decoder = builder.start();
+
+            try (InputStream rawAudio = decoder.getInputStream();
+                 AudioInputStream decodedAudio = AudioSystem.getAudioInputStream(rawAudio)) {
+                AudioFormat format = decodedAudio.getFormat();
+                DataLine.Info info = new DataLine.Info(SourceDataLine.class, format);
+                try (SourceDataLine output = openAudioLine(format, info)) {
+                    output.start();
+                    setPreviewGain((FloatControl) output.getControl(FloatControl.Type.MASTER_GAIN));
+                    byte[] bytes = new byte[4096];
+                    int bytesRead = decodedAudio.read(bytes);
+                    if (bytesRead > 0) {
+                        output.write(bytes, 0, bytesRead);
+                        output.drain();
+                    }
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            if (decoder != null) {
+                decoder.destroyForcibly();
+            }
+        }
+    }
+
 	public static void playerStop() {
-		
 		playerLoop = false;
+        synchronized (audioLineLock) {
+            audioLineGeneration++;
+            closePlaybackLine();
+        }
 				
 		if (playerVideo != null)
 		{
@@ -671,7 +713,9 @@ public class VideoPlayerCore extends VideoPlayerUI {
 		    {			    	
 		    	lastEvTime = time;		      
 		    	player.repaint();
-		    	VideoPlayerUtils.getTimePoint(playerCurrentFrame); 
+		    	
+		    	if (playerIsPlaying())
+		    		VideoPlayerUtils.getTimePoint(playerCurrentFrame); 
 		    }	
 		}			
 	}
@@ -970,8 +1014,9 @@ public class VideoPlayerCore extends VideoPlayerUI {
 			
 			audioSetTimeIsRunning = true;
 			
-			if (line != null)
-				line.flush();
+            SourceDataLine output = line;
+            if (output != null)
+                output.flush();
 						
 			try {
 
@@ -1409,6 +1454,27 @@ public class VideoPlayerCore extends VideoPlayerUI {
 		}
 		else
 			playerCurrentFrame += 1;
+	}
+	
+	private static void stopAtMarkOut(double previousFrame) {
+		
+		if (mouseIsPressed || sliderChange || VideoPlayerMultiCuts.cutSegments.isEmpty() == false)
+			return;
+		
+		double totalOut = (Integer.parseInt(caseOutH.getText()) * 3600 
+				+ Integer.parseInt(caseOutM.getText()) * 60 
+				+ Integer.parseInt(caseOutS.getText())) * VideoPlayerUtils.getFPS() 
+				+ Integer.parseInt(caseOutF.getText());
+		
+		double markOut = Timecode.getDropFrameTimecode(Timecode.getNTSCtimecode(totalOut));
+		double stopFrame = markOut - 1;
+		
+		//Only when this step goes from before the stop frame to it (or past it)
+		if (markOut < totalFrames && previousFrame < stopFrame && playerCurrentFrame >= stopFrame)
+		{
+			playerPause();
+			VideoPlayerUtils.getTimePoint(playerCurrentFrame); //Refresh the timecode
+		}
 	}
 	     
 	/** 1440p and above: seeking is much faster with full GPU decoding + scaling than on the CPU. */

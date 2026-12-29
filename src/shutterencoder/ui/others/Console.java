@@ -19,25 +19,39 @@
 
 package shutterencoder.ui.others;
 
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Rectangle;
+import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.AdjustmentEvent;
 import java.awt.event.AdjustmentListener;
-import java.awt.event.ComponentAdapter;
-import java.awt.event.ComponentEvent;
+import java.awt.event.InputEvent;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.awt.geom.Rectangle2D;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.PrintWriter;
 import java.io.UnsupportedEncodingException;
+import java.util.ArrayList;
+import java.util.List;
 
+import javax.swing.AbstractAction;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
 import javax.swing.ImageIcon;
+import javax.swing.JButton;
 import javax.swing.JCheckBoxMenuItem;
+import javax.swing.JComponent;
 import javax.swing.JFrame;
+import javax.swing.JLabel;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
@@ -46,9 +60,17 @@ import javax.swing.JScrollPane;
 import javax.swing.JSpinner;
 import javax.swing.JTabbedPane;
 import javax.swing.JTextArea;
+import javax.swing.JTextField;
+import javax.swing.KeyStroke;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.text.BadLocationException;
+import javax.swing.text.DefaultHighlighter;
+import javax.swing.text.Document;
+import javax.swing.text.Highlighter;
 
 import com.formdev.flatlaf.util.SystemFileChooser;
 
@@ -89,18 +111,24 @@ public class Console extends JFrame {
 	private JMenuBar menuBar;
 	private final JSpinner spinner;
 	private JCheckBoxMenuItem followLine;
+	
+	// Search box
+	private JTextField searchField;
+	private JLabel searchCount;
+	private final List<Object> searchTags = new ArrayList<>();
+	private JTextArea searchedArea;
+	private int searchStart = 0;
 
 	public Console() {	
 		
 		frmConsole = new JFrame();
 		frmConsole.setTitle("Console");
-		frmConsole.setLayout(null);
 		
 		if (System.getProperty("os.name").contains("Mac") == false)
 			frmConsole.setIconImage(new ImageIcon(getClass().getClassLoader().getResource("resources/icon.png")).getImage());
 		
 		frmConsole.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-		frmConsole.getContentPane().setLayout(null);
+		frmConsole.getContentPane().setLayout(new BorderLayout());
 
 		if (savedBounds != null)
 		{
@@ -109,7 +137,6 @@ public class Console extends JFrame {
 		else
 		{
 			frmConsole.setSize(1200, 800);
-			frmConsole.getContentPane().setLayout(null);
 			frmConsole.setLocation(Main.frame.getX() + (Main.frame.getWidth() - frmConsole.getWidth()) / 2, Main.frame.getY() + (Main.frame.getHeight() - frmConsole.getHeight()) / 2);
 		}
 		
@@ -121,7 +148,7 @@ public class Console extends JFrame {
 		menu.setMnemonic(KeyEvent.VK_ALT);
 
 		menuBar = new JMenuBar();
-		menuBar.setLayout(null);
+		menuBar.setLayout(new BoxLayout(menuBar, BoxLayout.X_AXIS));
 		menuBar.add(menu);
 		
 		JMenuItem clear = new JMenuItem(Main.language.getProperty("btnEmptyList"), KeyEvent.VK_V);
@@ -242,21 +269,14 @@ public class Console extends JFrame {
 		
 		spinner = new JSpinner( new SpinnerNumberModel(12, 1 , 100 ,1));	
 		spinner.setFont(new Font(Main.boldFont, Font.PLAIN, 12));				
+		spinner.setPreferredSize(new Dimension(55, spinner.getPreferredSize().height));
+		spinner.setMaximumSize(spinner.getPreferredSize());
 		menuBar.add(spinner);
 		
 		consoleAll();
+		addSearchBox();
 				
 		frmConsole.setVisible(true);
-		
-		frmConsole.addComponentListener(new ComponentAdapter(){
-
-			public void componentResized(ComponentEvent e) {
-				
-				tabbedPane.setBounds(0, 0, frmConsole.getContentPane().getSize().width, frmConsole.getContentPane().getSize().height);
-						
-			}
-			
-		});
 		
 	}
 	
@@ -437,7 +457,6 @@ public class Console extends JFrame {
 		addFollowLineListener(scrollPYTHON);
 	
 		tabbedPane = new JTabbedPane(JTabbedPane.TOP);
-		tabbedPane.setBounds(0, 0, frmConsole.getWidth(), frmConsole.getHeight());
 		tabbedPane.add("FFMPEG", scrollFFMPEG);
 		tabbedPane.add("FFPROBE", scrollFFPROBE);
 		tabbedPane.add("BMXTRANSWRAP", scrollBMXTRANSWRAP);
@@ -450,6 +469,158 @@ public class Console extends JFrame {
 		tabbedPane.add("XPDFREADER", scrollXPDFREADER);
 		tabbedPane.add("NCNN", scrollNCNN);
 		tabbedPane.add("PYTHON", scrollPYTHON);
-		frmConsole.getContentPane().add(tabbedPane);		
+		frmConsole.getContentPane().add(tabbedPane, BorderLayout.CENTER);
+	}
+	
+	private void addSearchBox() {
+		
+		searchField = new JTextField(25);
+		searchCount = new JLabel(" ");
+		JButton previous = new JButton("\u25B2");
+		JButton next = new JButton("\u25BC");
+		previous.setToolTipText("Previous (Shift+Enter)");
+		next.setToolTipText("Next (Enter)");
+		previous.addActionListener(e -> search(-1));
+		next.addActionListener(e -> search(1));
+		
+		// Keep the natural width instead of stretching across the menu bar
+		searchField.setMaximumSize(searchField.getPreferredSize());
+		
+		menuBar.add(Box.createHorizontalStrut(15));
+		menuBar.add(new JLabel(Main.language.getProperty("search") + Main.language.getProperty("colon") + " "));
+		menuBar.add(searchField);
+		menuBar.add(previous);
+		menuBar.add(next);
+		menuBar.add(Box.createHorizontalStrut(10));
+		menuBar.add(searchCount);
+		menuBar.add(Box.createHorizontalGlue());
+		
+		// Search while typing
+		searchField.getDocument().addDocumentListener(new DocumentListener() {
+			public void insertUpdate(DocumentEvent e) { search(0); }
+			public void removeUpdate(DocumentEvent e) { search(0); }
+			public void changedUpdate(DocumentEvent e) { search(0); }
+		});
+		
+		// Search again in the newly selected tab
+		tabbedPane.addChangeListener(e -> {
+			searchStart = 0;
+			search(0);
+		});
+		
+		bindKey(searchField, JComponent.WHEN_FOCUSED, KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0), "next", () -> search(1));
+		bindKey(searchField, JComponent.WHEN_FOCUSED, KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, InputEvent.SHIFT_DOWN_MASK), "previous", () -> search(-1));
+		bindKey(searchField, JComponent.WHEN_FOCUSED, KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "close", () -> {
+			searchField.setText("");
+			((JScrollPane) tabbedPane.getSelectedComponent()).getViewport().getView().requestFocusInWindow();
+		});
+		
+		// Ctrl+F (Cmd+F on Mac)
+		KeyStroke find = KeyStroke.getKeyStroke(KeyEvent.VK_F, Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx());
+		bindKey(frmConsole.getRootPane(), JComponent.WHEN_IN_FOCUSED_WINDOW, find, "find", () -> {
+			searchField.requestFocusInWindow();
+			searchField.selectAll();
+		});
+		
+		// The text areas are static, so remove the highlights when the window is closed
+		frmConsole.addWindowListener(new WindowAdapter() {
+			@Override
+			public void windowClosed(WindowEvent e) {
+				clearHighlights();
+			}
+		});
+	}
+	
+	private void bindKey(JComponent component, int condition, KeyStroke key, String name, Runnable action) {
+		
+		component.getInputMap(condition).put(key, name);
+		component.getActionMap().put(name, new AbstractAction() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				action.run();
+			}
+		});
+	}
+	
+	private void clearHighlights() {
+		
+		if (searchedArea != null)
+		{
+			for (Object tag : searchTags)
+				searchedArea.getHighlighter().removeHighlight(tag);
+		}
+		searchTags.clear();
+	}
+	
+	// direction: 1 = next, -1 = previous, 0 = stay on the current position
+	private void search(int direction) {
+		
+		clearHighlights();
+		searchedArea = (JTextArea) ((JScrollPane) tabbedPane.getSelectedComponent()).getViewport().getView();
+		
+		String query = searchField.getText();
+		if (query.isEmpty())
+		{
+			searchStart = 0;
+			searchCount.setText(" ");
+			return;
+		}
+		
+		try {
+			Document doc = searchedArea.getDocument();
+			String text = doc.getText(0, doc.getLength());
+			
+			// Case insensitive search
+			List<Integer> matches = new ArrayList<>();
+			for (int i = 0 ; i <= text.length() - query.length() ; i++)
+			{
+				if (text.regionMatches(true, i, query, 0, query.length()))
+				{
+					matches.add(i);
+					i += query.length() - 1;
+				}
+			}
+			
+			if (matches.isEmpty())
+			{
+				searchCount.setText("No results");
+				return;
+			}
+			
+			// First match at or after the current position
+			int index = 0;
+			while (index < matches.size() && matches.get(index) < searchStart)
+				index++;
+			
+			if (direction > 0 && index < matches.size() && matches.get(index) == searchStart)
+				index++;
+			else if (direction < 0)
+				index--;
+			
+			index = Math.floorMod(index, matches.size());
+			searchStart = matches.get(index);
+			
+			Highlighter highlighter = searchedArea.getHighlighter();
+			Highlighter.HighlightPainter others = new DefaultHighlighter.DefaultHighlightPainter(new Color(255, 255, 0, 70));
+			Highlighter.HighlightPainter current = new DefaultHighlighter.DefaultHighlightPainter(new Color(255, 140, 0, 180));
+			
+			for (int i = 0 ; i < matches.size() ; i++)
+			{
+				int start = matches.get(i);
+				searchTags.add(highlighter.addHighlight(start, start + query.length(), i == index ? current : others));
+			}
+			
+			searchCount.setText((index + 1) + " / " + matches.size());
+			
+			// Stop following new lines so the match stays on screen
+			followLine.setSelected(false);
+			
+			Rectangle2D position = searchedArea.modelToView2D(searchStart);
+			if (position != null)
+				searchedArea.scrollRectToVisible(position.getBounds());
+			
+		} catch (BadLocationException e) {
+			e.printStackTrace();
+		}
 	}
 }

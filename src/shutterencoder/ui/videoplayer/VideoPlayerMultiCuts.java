@@ -74,7 +74,7 @@ public class VideoPlayerMultiCuts extends VideoPlayerCore {
 			
 			caseApplyCutToAll.setEnabled(false);
 			
-			double time = bufferCurrentFrame > 0 ? bufferCurrentFrame : playerCurrentFrame;
+			double time = bufferedFrames.size() > 0 ? bufferCurrentFrame : playerCurrentFrame;
 			
 			double inputMark = getSegmentTime(Integer.parseInt(caseInH.getText()), Integer.parseInt(caseInM.getText()), Integer.parseInt(caseInS.getText()), Integer.parseInt(caseInF.getText()));
 	        double outputMark = getSegmentTime(Integer.parseInt(caseOutH.getText()), Integer.parseInt(caseOutM.getText()), Integer.parseInt(caseOutS.getText()), Integer.parseInt(caseOutF.getText()));
@@ -101,7 +101,7 @@ public class VideoPlayerMultiCuts extends VideoPlayerCore {
 				String outS = caseOutS.getText();
 				String outF = caseOutF.getText();
 				
-				if (bufferCurrentFrame > 0)
+				if (bufferedFrames.size() > 0)
 				{
 					VideoPlayerUtils.updateGrpOut(bufferCurrentFrame);		
 				}
@@ -126,7 +126,7 @@ public class VideoPlayerMultiCuts extends VideoPlayerCore {
 				caseOutS.setText(outS);
 				caseOutF.setText(outF);
 					
-				if (bufferCurrentFrame > 0)
+				if (bufferedFrames.size() > 0)
 				{
 					VideoPlayerUtils.updateGrpIn(bufferCurrentFrame);		
 				}
@@ -168,7 +168,7 @@ public class VideoPlayerMultiCuts extends VideoPlayerCore {
 			        		Integer.parseInt(caseOutF.getText())));
 				}
 	        	
-	        	if (bufferCurrentFrame > 0)
+	        	if (bufferedFrames.size() > 0)
 				{
 					VideoPlayerUtils.updateGrpIn(bufferCurrentFrame);		
 				}
@@ -433,7 +433,7 @@ public class VideoPlayerMultiCuts extends VideoPlayerCore {
 		//Set activeSegmentIndex
         if (VideoPlayerMultiCuts.cutSegments.isEmpty() == false)
    		{	           
-        	double time = bufferCurrentFrame > 0 ? bufferCurrentFrame : playerCurrentFrame;
+        	double time = bufferedFrames.size() > 0 ? bufferCurrentFrame : playerCurrentFrame;
         	
             for (VideoPlayerMultiCuts.CutSegment seg : VideoPlayerMultiCuts.cutSegments)
             {
