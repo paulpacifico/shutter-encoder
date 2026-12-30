@@ -1394,7 +1394,7 @@ public class FunctionUtils extends Main {
 				new Whisper();
 				
 				if (Whisper.transcriberApp != null)
-					Transcribe.main();					
+					Transcribe.main();				
 			}
 			else
 			{	
@@ -1404,7 +1404,7 @@ public class FunctionUtils extends Main {
 				FFmpeg.runSilently(" -i " + '"' + video.toString() + '"' + " -vn -an -map s:" + (comboSubsSource.getSelectedIndex() - 1) + "? -y " + '"'  + video.toString().replace(ext, ".srt") + '"');	
 
 				try {
-					FFmpeg.runProcess.join();
+					FFmpeg.runProcessSilently.join();
 				} catch (InterruptedException e) {
 				    Thread.currentThread().interrupt();
 				}
@@ -1420,8 +1420,8 @@ public class FunctionUtils extends Main {
 			if (fc.getSelectedFile() != null)
 			{
 				String input = fc.getSelectedFile().getName().substring(fc.getSelectedFile().getName().lastIndexOf("."));
-							
-				subtitlesFilePath = new File(fc.getSelectedFile().toString());
+						
+				subtitlesFilePath = fc.getSelectedFile();
 				
 				if (input.equals(".srt") || input.equals(".vtt") || input.equals(".ssa") || input.equals(".ass") || input.equals(".scc"))
 				{
@@ -1822,14 +1822,7 @@ public class FunctionUtils extends Main {
 		if (Corrections.vidstab != null)
 		{
 			//Delete vidstab
-			File vidstab;
-			if (System.getProperty("os.name").contains("Windows"))
-			{
-				vidstab = new File(new File(Utils.getLibraryPath()).getParent() + "\\vidstab.trf");
-			}
-			else							    		
-				vidstab = new File(Main.dirTemp + "vidstab.trf");
-			
+			File vidstab = new File(Main.dirTemp + "vidstab.trf");
 			if (vidstab.exists())
 				vidstab.delete();
 			

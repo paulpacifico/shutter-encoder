@@ -27,6 +27,7 @@ import shutterencoder.library.FFmpeg;
 import shutterencoder.library.FFprobe;
 import shutterencoder.library.LibraryUtils;
 import shutterencoder.ui.main.Main;
+import shutterencoder.utils.Utils;
 
 public class Corrections extends Main {
 
@@ -36,19 +37,14 @@ public class Corrections extends Main {
 				
 		if (Main.caseStabilisation.isSelected())
 		{
-			if (System.getProperty("os.name").contains("Windows"))
-			{
-				vidstab = new File("vidstab.trf");
-			}
-			else					    		
-				vidstab = new File(Main.dirTemp + "vidstab.trf");		
+			vidstab = new File(Main.dirTemp + "vidstab.trf");
 			
 			lblCurrentEncoding.setText(Main.language.getProperty("analyzeOf") + " " + fichier);
 			
 			//Analyse du fichier
 			String cmd;
 			if (System.getProperty("os.name").contains("Windows"))
-				cmd =  " -an -vf vidstabdetect=result=" + vidstab.toString() + " -y -f null -" + '"';					
+				cmd =  " -an -vf " + '"' + "vidstabdetect=result='" + Utils.getFilterPath(vidstab) + "'" + '"' + " -y -f null -" + '"';				
 			else
 				cmd =  " -an -vf vidstabdetect=result=" + vidstab.toString() + " -y -f null -";	
 			
@@ -61,7 +57,7 @@ public class Corrections extends Main {
 			
 			if (filterComplex != "") filterComplex += ",";
 			
-			filterComplex += "vidstabtransform=input=" + vidstab.toString();
+			filterComplex += "vidstabtransform=input='" + Utils.getFilterPath(vidstab) + "'";
 			
 			lblCurrentEncoding.setText(fichier);
 		}

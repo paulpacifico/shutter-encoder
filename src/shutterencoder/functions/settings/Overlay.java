@@ -20,10 +20,14 @@
 package shutterencoder.functions.settings;
 
 import java.awt.Component;
+import java.awt.Font;
 import java.io.File;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 import javax.swing.JTextField;
 
@@ -41,6 +45,10 @@ import shutterencoder.ui.videoplayer.VideoPlayerCore;
 import shutterencoder.ui.videoplayer.VideoPlayerOverlay;
 
 public class Overlay extends Main {
+	
+	private static Map<String, String> fullNames;
+	private static final Map<String, String> families = new HashMap<>();
+	private static final Map<String, Integer> familyRank = new HashMap<>();
 
 	public static String showTimecode(String filterComplex, String file, boolean videoPlayerCapture) {
 				
@@ -157,11 +165,7 @@ public class Overlay extends Main {
 				rate = String.valueOf(FFprobe.currentFPS * 2);
 			}
 			
-			String overlayFont = "fontfile='" + findFont(comboOverlayFont.getSelectedItem().toString()) + "'";
-	      
-			if (System.getProperty("os.name").toLowerCase().contains("win")) {
-			    overlayFont = overlayFont.replace('\\', '/').replace(":", "\\:");
-			}
+			String overlayFont = "fontfile='" + Utils.getFilterPath(new File(findFont(comboOverlayFont.getSelectedItem().toString()))) + "'";
 			
 			float imageRatio = 1.0f;
 			
@@ -323,11 +327,7 @@ public class Overlay extends Main {
 		
     	if (caseAddSubtitles.isSelected() && subtitlesBurn)
     	{    	
-    		String subtitlesPath = Main.subtitlesFilePath.toString();
-			if (System.getProperty("os.name").contains("Windows"))
-			{
-				subtitlesPath = subtitlesPath.replace('\\', '/').replace(":", "\\:");
-			}
+    		String subtitlesPath = Utils.getFilterPath(Main.subtitlesFilePath);
 			
 			String fileName = Main.subtitlesFilePath.getName();
     		
@@ -351,14 +351,15 @@ public class Overlay extends Main {
 								
 				if (limitToFHD || comboResolution.getSelectedItem().toString().equals(language.getProperty("source")) == false)
 				{
-					String s[] = "1920x1080".split("x");					
+					String s[] = "1920x1080".split("x");		
+					
 					if (comboResolution.getSelectedItem().toString().contains("%"))
 					{
 						double value = (double) Integer.parseInt(comboResolution.getSelectedItem().toString().replace("%", "")) / 100;
 						
 						s[0] = String.valueOf(Math.round(Integer.parseInt(s[0]) * value));
 						s[1] = String.valueOf(Math.round(Integer.parseInt(s[1]) * value));
-					}					
+					}
 					else if (comboResolution.getSelectedItem().toString().contains("x"))				
 					{
 						s = comboResolution.getSelectedItem().toString().split("x");
@@ -366,8 +367,35 @@ public class Overlay extends Main {
 					
 					int iw = Integer.parseInt(i[0]);
 					int ih = Integer.parseInt(i[1]);
-					int ow = Integer.parseInt(s[0]);
-					int oh = Integer.parseInt(s[1]);  
+					int ow = 0;
+					int oh = 0;
+					
+					if (comboResolution.getSelectedItem().toString().contains(":"))
+					{
+						s = comboResolution.getSelectedItem().toString().split(":");
+						
+						if (s[0].equals("auto"))
+						{
+							oh = Integer.parseInt(s[1]);
+							ow = Math.round(FFprobe.imageWidth * oh / FFprobe.imageHeight);
+									
+						}
+						else if (s[1].equals("auto"))
+						{
+							ow = Integer.parseInt(s[0]);
+							oh = Math.round(FFprobe.imageHeight * ow / FFprobe.imageWidth);
+						}
+						else //ratio like 1:4 etc...
+						{
+							ow = Math.round(FFprobe.imageWidth / Integer.parseInt(s[1]));
+							oh = Math.round(FFprobe.imageHeight / Integer.parseInt(s[1]));
+						}
+					}
+					else
+					{
+						ow = Integer.parseInt(s[0]);
+						oh = Integer.parseInt(s[1]); 
+					}
 					
 					int width = Math.round((float) Integer.parseInt(Main.textSubsWidth.getText()) / ((float) iw/ow));	        		        	
 					int height = Math.round((float) (ih + Integer.parseInt(Main.textSubtitlesPosition.getText())) / ((float) ih/oh));
@@ -397,7 +425,7 @@ public class Overlay extends Main {
 				
 				if (comboResolution.getSelectedItem().toString().equals(language.getProperty("source")) == false)
 				{
-					String s[] = FFprobe.imageResolution.split("x");	
+					String s[] = FFprobe.imageResolution.split("x");
 					
 					if (comboResolution.getSelectedItem().toString().contains("%"))
 					{
@@ -405,7 +433,7 @@ public class Overlay extends Main {
 						
 						s[0] = String.valueOf(Math.round(Integer.parseInt(s[0]) * value));
 						s[1] = String.valueOf(Math.round(Integer.parseInt(s[1]) * value));
-					}					
+					}
 					else					
 					{
 						if (comboResolution.getSelectedItem().toString().contains("AI"))
@@ -423,12 +451,35 @@ public class Overlay extends Main {
 	    				}
 	    				else
 	    					s = comboResolution.getSelectedItem().toString().split("x");
-					}
+					}	
 					
-		        	int iw = Integer.parseInt(i[0]);
+					int iw = Integer.parseInt(i[0]);
 		        	int ih = Integer.parseInt(i[1]);
-		        	int ow = Integer.parseInt(s[0]);
-		        	int oh = Integer.parseInt(s[1]);        	
+		        	int ow = 0;
+		        	int oh = 0;
+		        	
+		        	if (comboResolution.getSelectedItem().toString().contains(":"))
+					{
+						s = comboResolution.getSelectedItem().toString().split(":");
+						
+						if (s[0].equals("auto"))
+						{
+							ow = Math.round(FFprobe.imageHeight / Integer.parseInt(s[1]));
+						}
+						else if (s[1].equals("auto"))
+						{
+							ow = Math.round(FFprobe.imageWidth / Integer.parseInt(s[0]));
+						}
+						else //ratio like 1:4 etc...
+						{
+							ow = Integer.parseInt(s[1]);
+						}
+					}
+		        	else
+		        	{
+		        		ow = Integer.parseInt(s[0]);
+			        	oh = Integer.parseInt(s[1]);
+		        	}
 		        	
 		        	int width = Math.round((float) Integer.parseInt(Main.textSubsWidth.getText()) / ((float) iw/ow));	        		        	
 		        	int height = Math.round((float) (ih + Integer.parseInt(Main.textSubtitlesPosition.getText())) / ((float) ih/oh));
@@ -637,7 +688,7 @@ public class Overlay extends Main {
         	}
         	else if (comboFonctions.getSelectedItem().toString().equals("DVD") == false && comboResolution.getSelectedItem().toString().equals(language.getProperty("source")) == false)
         	{
-        		String s[] = FFprobe.imageResolution.split("x");	
+        		String s[] = FFprobe.imageResolution.split("x"); 
 				
         		if (comboResolution.getSelectedItem().toString().contains("%"))
 				{
@@ -645,13 +696,36 @@ public class Overlay extends Main {
 					
 					s[0] = String.valueOf(Math.round(Integer.parseInt(s[0]) * value));
 					s[1] = String.valueOf(Math.round(Integer.parseInt(s[1]) * value));
-				}					
+				}
+        		
 				else					
 					s = comboResolution.getSelectedItem().toString().split("x");
-	        		        	
-	        	int iw = Integer.parseInt(i[0]);
-	        	int ow = Integer.parseInt(s[0]);  
-	        		   
+	        	
+        		int iw = Integer.parseInt(i[0]);
+	        	int ow = 0;
+	        	
+	        	if (comboResolution.getSelectedItem().toString().contains(":"))
+				{
+					s = comboResolution.getSelectedItem().toString().split(":");
+					
+					if (s[0].equals("auto"))
+					{
+						ow = Math.round(FFprobe.imageHeight / Integer.parseInt(s[1]));
+					}
+					else if (s[1].equals("auto"))
+					{
+						ow = Math.round(FFprobe.imageWidth / Integer.parseInt(s[0]));
+					}
+					else //ratio like 1:4 etc...
+					{
+						ow = Integer.parseInt(s[1]);
+					}
+				}
+	        	else
+	        	{
+		        	ow = Integer.parseInt(s[0]);
+	        	}
+        		
 	        	float imageRatio = (float) iw/ow;
 	        		        		        	
 	        	posX = Math.round(posX / imageRatio);
@@ -673,134 +747,95 @@ public class Overlay extends Main {
     	return filterComplex;
 	}	
 	
-	private static String findFont(String fontName) {
-
-	    if (fontName == null || fontName.isBlank()) {
-	        return "";
-	    }
-
-	    // Normalize the font name used for comparison
-	    String wanted = fontName
-	            .toLowerCase()
-	            .replace(" ", "")
-	            .replace("_", "");
-
-	    String os = System.getProperty("os.name").toLowerCase();
-
-	    List<String> fontFolders = new ArrayList<>();
-	    	    
-	    if (os.contains("mac"))
-	    {
-	        fontFolders.add("/Library/Fonts");
-	        fontFolders.add("/System/Library/Fonts");
-
-	        File supplemental = new File("/System/Library/Fonts/Supplemental");
-	        if (supplemental.exists()) {
-	            fontFolders.add(supplemental.getAbsolutePath());
+	private static synchronized String findFont(String fontName) {
+	    if (fontName == null || fontName.isBlank())
+	        return "";	    
+	    
+	    if (fullNames == null)
+	    {             // scan only once
+	        fullNames = new HashMap<>();
+	        for (String folder : getFontFolders()) {
+	            scan(new File(folder));
 	        }
-
-	        fontFolders.add(System.getProperty("user.home") + "/Library/Fonts");
 	    }
-	    else if (os.contains("win"))
-	    {
+	    
+	    String wanted = normalize(fontName);
+	    String path = fullNames.get(wanted);
+	    if (path == null)
+	        path = families.get(wanted);
+	        
+	    return path == null ? "" : path;
+	}
+	
+	private static List<String> getFontFolders() {
+
+	    String os = System.getProperty("os.name").toLowerCase(Locale.ROOT);
+	    String home = System.getProperty("user.home");
+
+	    List<String> folders = new ArrayList<>();
+
+	    if (os.contains("mac")) {
+	        folders.add("/Library/Fonts");
+	        folders.add("/System/Library/Fonts");
+	        folders.add(home + "/Library/Fonts");
+	    }
+	    else if (os.contains("win")) {
 	        // System fonts
-	        fontFolders.add(System.getenv("WINDIR") + "\\Fonts");
+	        String winDir = System.getenv("WINDIR");
+	        folders.add((winDir != null ? winDir : "C:\\Windows") + "\\Fonts");
 
 	        // User fonts (Windows 10/11)
 	        String localAppData = System.getenv("LOCALAPPDATA");
-
 	        if (localAppData != null) {
-	            fontFolders.add(
-	                localAppData + "\\Microsoft\\Windows\\Fonts"
-	            );
+	            folders.add(localAppData + "\\Microsoft\\Windows\\Fonts");
 	        }
-	    }    
-	    else // Linux
-	    {
-	        // System fonts
-	        fontFolders.add("/usr/share/fonts");
-	        fontFolders.add("/usr/local/share/fonts");
-
-	        // User fonts
-	        String home = System.getProperty("user.home");
-
-	        fontFolders.add(home + "/.fonts");
-	        fontFolders.add(home + "/.local/share/fonts");
+	    }
+	    else { // Linux
+	        folders.add("/usr/share/fonts");
+	        folders.add("/usr/local/share/fonts");
+	        folders.add(home + "/.fonts");
+	        folders.add(home + "/.local/share/fonts");
 	    }
 
-	    
-	    // First pass: exact filename match
-	    String result = findFontInFolders(fontFolders, wanted, false);
-
-	    if (!result.isEmpty()) {
-	        return result;
-	    }
-
-	    
-	    // Second pass: filename contains font name  
-	    result = findFontInFolders(fontFolders, wanted, true);
-
-	    return result;
+	    return folders;
 	}
-	
-	private static String findFontInFolders(List<String> folders, String wanted, boolean contains) {
 
-	    for (String folderPath : folders)
-	    {
-	        File folder = new File(folderPath);
+	private static String normalize(String name) {
+	    return name.toLowerCase(Locale.ROOT).replaceAll("[\\s_-]", "");
+	}
 
-	        if (!folder.exists() || !folder.isDirectory()) {
-	            continue;
-	        }
-
-	        File[] files = folder.listFiles();
-
-	        if (files == null) {
-	            continue;
-	        }
-
-	        for (File file : files) {
-
-	            if (!file.isFile()) {
-	                continue;
-	            }
-
-	            String fileName = file.getName().toLowerCase();
-
-	            // Only actual font files
-	            if (!fileName.endsWith(".ttf") &&
-	                !fileName.endsWith(".otf") &&
-	                !fileName.endsWith(".ttc"))
-	            {
-	                continue;
-	            }
-
-	            // Remove extension
-	            int dot = fileName.lastIndexOf('.');
-
-	            if (dot > 0) {
-	                fileName = fileName.substring(0, dot);
-	            }
-
-	            // Normalize
-	            String normalized = fileName
-	                    .replace(" ", "")
-	                    .replace("_", "");
-
-	            boolean match;
-
-	            if (contains) {
-	                match = normalized.contains(wanted);
-	            } else {
-	                match = normalized.equals(wanted);
-	            }
-
-	            if (match) {
-	                return file.getAbsolutePath();
-	            }
-	        }
+	private static void scan(File folder) {
+	    File[] files = folder.listFiles();
+	    if (files == null) {
+	        return;
 	    }
+	    for (File file : files) {
+	        if (file.isDirectory()) {        // Linux and macOS use subfolders
+	            scan(file);
+	            continue;
+	        }
+	        if (!file.getName().toLowerCase(Locale.ROOT).matches(".*\\.(ttf|otf|ttc)")) {
+	            continue;
+	        }
+	        try {
+	            // createFonts also handles .ttc collections
+	            for (Font font : Font.createFonts(file)) {
+	                String full = font.getFontName(Locale.ENGLISH);
+	                String path = file.getAbsolutePath();
 
-	    return "";
+	                fullNames.putIfAbsent(normalize(full), path);
+	                fullNames.putIfAbsent(normalize(font.getPSName()), path);
+
+	                // For a family name, prefer the shortest full name
+	                // (usually the regular face)
+	                String family = normalize(font.getFamily(Locale.ENGLISH));
+	                int rank = normalize(full).replace("regular", "").length();
+	                if (rank < familyRank.getOrDefault(family, Integer.MAX_VALUE)) {
+	                    familyRank.put(family, rank);
+	                    families.put(family, path);
+	                }
+	            }
+	        } catch (Exception e) {}
+	    }
 	}
 }

@@ -1591,12 +1591,7 @@ public class FFmpeg extends Main {
 	    	 mediaOfflineFrame = new StringBuilder();
 	    	 	
 			//Stats_file
-			File stats_file;
-			if (System.getProperty("os.name").contains("Windows"))
-				stats_file = new File("stats_file");
-			else		    		
-				stats_file = new File(dirTemp + "stats_file");
-    	 	
+	    	File stats_file = new File(Main.dirTemp + "stats_file");    	 	
     	 	if (stats_file.exists())	    	 
     	 	{	    	 		
     			try {

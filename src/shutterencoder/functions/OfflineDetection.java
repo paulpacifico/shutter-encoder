@@ -37,6 +37,7 @@ import shutterencoder.ui.others.RenderQueue;
 import shutterencoder.ui.videoplayer.VideoPlayerCore;
 import shutterencoder.ui.videoplayer.VideoPlayerUI;
 import shutterencoder.ui.videoplayer.VideoPlayerUtils;
+import shutterencoder.utils.Utils;
 
 public class OfflineDetection extends Main {
 		
@@ -80,11 +81,7 @@ public class OfflineDetection extends Main {
 						InputAndOutput.getInputAndOutput(VideoPlayerUtils.getFileList(file.toString(), FFprobe.totalLength));	
 						
 						//Stats_file
-						String stats_file;
-						if (System.getProperty("os.name").contains("Windows"))
-							stats_file = "stats_file";
-						else		    		
-							stats_file = Main.dirTemp + "stats_file";
+						String stats_file = "'" + Utils.getFilterPath(new File(Main.dirTemp + "stats_file")) + "'";
 						
 						//Command
 						String cmd =  " -i " + '"' + Main.dirTemp + "offline.png" + '"' + " -lavfi " + '"' + "[0:v]scale=1920x1080[source];[1:v]scale=1920x1080[reference];[source][reference]psnr=" + stats_file + '"' + " -an -f null -";
