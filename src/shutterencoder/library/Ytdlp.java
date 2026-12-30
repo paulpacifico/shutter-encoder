@@ -44,6 +44,7 @@ import javax.swing.JOptionPane;
 import shutterencoder.ui.main.Main;
 import shutterencoder.ui.others.Console;
 import shutterencoder.ui.others.VideoWeb;
+import shutterencoder.ui.others.Settings;
 
 public class Ytdlp extends Main {
 	
@@ -61,6 +62,13 @@ public class Ytdlp extends Main {
 
 	public static boolean checkYOUTUBEDL() {
 
+		//Local yt-dlp from the settings: used as it is, the app does not download or update it
+		if (Settings.btnCustomYtdlpPath.isSelected() && Settings.txtCustomYtdlpPath.getText().equals("") == false)
+		{
+			PathToYOUTUBEDL = '"' + Settings.txtCustomYtdlpPath.getText() + '"';
+			return false;
+		}
+		
 		if (System.getProperty("os.name").contains("Windows"))
 		{
 			ytdlp = new File(Main.documents + "/Library/yt-dlp.exe");

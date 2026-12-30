@@ -1446,7 +1446,7 @@ public class FunctionUtils extends Main {
 							{
 								sub = JOptionPane.showOptionDialog(frame,
 									Main.language.getProperty("chooseSubsIntegration"),
-									Main.language.getProperty("caseAddSubtitles"),
+									Main.language.getProperty("frameAddSubtitles"),
 									JOptionPane.YES_NO_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE,
 									null, options, options[0]);
 							}										
@@ -1511,7 +1511,7 @@ public class FunctionUtils extends Main {
 							{
 								sub = JOptionPane.showOptionDialog(frame,
 										Main.language.getProperty("chooseSubsIntegration"),
-										Main.language.getProperty("caseAddSubtitles"),
+										Main.language.getProperty("frameAddSubtitles"),
 										JOptionPane.YES_NO_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE,
 										null, options, options[0]);
 							}

@@ -317,10 +317,10 @@ public class FFprobe extends Main {
 				            
 				            // Video stream
 							if ((line.contains("Video:") || line.contains("Tile Grid:"))
-								&& line.contains("Stream")
-								&& line.contains("attached pic") == false
-								&& line.contains("unspecified size") == false
-								&& videoStreamAnalyzed == false)
+							&& line.contains("Stream")
+							&& line.contains("attached pic") == false
+							&& line.contains("unspecified size") == false
+							&& videoStreamAnalyzed == false)
 							{				
 								//Video codec
 								if (line.contains("Video:"))
@@ -350,6 +350,11 @@ public class FFprobe extends Main {
 					                			                
 								 	String data = line;
 					                data = line.substring(data.indexOf("Video:"));
+								}
+								else if (line.contains("Tile Grid:"))
+								{
+									//Player waveform
+						            audioOnly = false;
 								}
 															
 				                // Image resolution
