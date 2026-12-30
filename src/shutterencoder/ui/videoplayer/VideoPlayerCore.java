@@ -117,7 +117,7 @@ public class VideoPlayerCore extends VideoPlayerUI {
     
 	public static final ExecutorService videoProcessExecutor =
     Executors.newCachedThreadPool(r -> {
-        Thread t = new Thread(r, "ffmpeg-prestart");
+        Thread t = new Thread(r, "seek");
         t.setDaemon(true);
         return t;
     });
@@ -227,8 +227,7 @@ public class VideoPlayerCore extends VideoPlayerUI {
 								inputFramerateMS = (double) (1000 / FFprobe.accurateFPS);
 							
 							long startTime = System.nanoTime() + (int) ((double) inputFramerateMS * 1000000);
-							
-							
+														
 							if (playerLoop)
 							{
 								try {
@@ -1213,8 +1212,8 @@ public class VideoPlayerCore extends VideoPlayerUI {
 					keyFrames = " -skip_frame nokey";
 				}
 								
-				decodingOptions = format + keyFrames + " -nostdin -flags2 +fast -fflags +nobuffer+flush_packets -err_detect ignore_err";
-				freezeFrame = " -analyzeduration 0 -probesize 32 -frames:v 1";	
+				decodingOptions = format + keyFrames + " -nostdin -flags2 +fast -fflags +nobuffer+flush_packets -err_detect ignore_err -analyzeduration 0 -probesize 32";
+				freezeFrame = " -frames:v 1";
 			}
 			else
 				freezeFrame = "";
@@ -1897,12 +1896,8 @@ public class VideoPlayerCore extends VideoPlayerUI {
 					playerHeight = dim.height;
 				}
 
-				String subtitlesPath = Main.subtitlesFilePath.toString();
-				if (System.getProperty("os.name").contains("Windows"))
-				{
-					subtitlesPath = subtitlesPath.replace('\\', '/').replace(":", "\\:");
-				}
-							
+				String subtitlesPath = Utils.getFilterPath(Main.subtitlesFilePath);
+
 				if (inputTime < totalFrames - 1)
 				{				
 					long offsetMicros = Math.round((double) inputTime * 1_000_000d / FFprobe.accurateFPS) + 10;

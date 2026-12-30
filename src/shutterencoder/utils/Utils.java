@@ -276,6 +276,15 @@ public class Utils extends Main {
 		return LIBRARY_PATH;
 	}
 	
+	//Full path for an ffmpeg filter option written between single quotes
+	public static String getFilterPath(File file) {
+		
+		if (System.getProperty("os.name").contains("Windows"))
+			return file.toString().replace("\\", "/").replace(":", "\\:").replace("'", "\\'\\''");
+		
+		return file.toString();
+	}
+	
 	public static void changeFrameVisibility(final JFrame f, final boolean isVisible) {
 
 		if (isVisible == false) {
@@ -389,7 +398,7 @@ public class Utils extends Main {
 				
 			} catch (Exception e) {}
 						
-			// Dossier Temporaire Linux
+			// Temp folder Linux
 			if (System.getProperty("os.name").contains("Linux"))
 			{
 				dirTemp += "/";
@@ -2816,19 +2825,8 @@ public class Utils extends Main {
 		if (SceneDetection.outputFolder != null && SceneDetection.outputFolder.exists())
 			SceneDetection.deleteDirectory(SceneDetection.outputFolder);
 
-		//Suppression des SRT temporaires
-		String rootPath;					
-		if (System.getProperty("os.name").contains("Windows"))
-		{
-			rootPath = new File(Utils.getLibraryPath()).getParent();
-		}
-		else
-		{
-			rootPath = dirTemp;
-		}
-		
-		//Delete subtitles
-		for (File subs : new File(rootPath).listFiles())
+		//Delete subtitles (created with #source)
+		for (File subs : new File(dirTemp).listFiles())
 		{
 			if (subs.toString().substring(subs.toString().lastIndexOf(".") + 1).equals("srt")
 			|| subs.toString().substring(subs.toString().lastIndexOf(".") + 1).equals("vtt")
@@ -2839,14 +2837,7 @@ public class Utils extends Main {
 		}	
 		
 		//Delete vidstab
-		File vidstab;
-		if (System.getProperty("os.name").contains("Windows"))
-		{
-			vidstab = new File(new File(Utils.getLibraryPath()).getParent() + "\\vidstab.trf");
-		}
-		else							    		
-			vidstab = new File(Main.dirTemp + "vidstab.trf");
-		
+		File vidstab = new File(Main.dirTemp + "vidstab.trf");
 		if (vidstab.exists())
 			vidstab.delete();
 		
@@ -2856,9 +2847,7 @@ public class Utils extends Main {
 			file.delete();
 				
 		//Stats_file
-		File stats_file = new File(Main.dirTemp + "stats_file");					
-		if (System.getProperty("os.name").contains("Windows"))
-			stats_file = new File("stats_file");					
+		File stats_file = new File(Main.dirTemp + "stats_file");	
 		if (stats_file.exists())
 			stats_file.delete();
 		
