@@ -412,7 +412,6 @@ public class Advanced extends Main {
 		caseConform.setName("caseConform");
 		caseConform.setFont(new Font(mainFont, Font.PLAIN, 12));
 		caseConform.setSize(caseConform.getPreferredSize().width, 23);
-		caseConform.setToolTipText(language.getProperty("tooltipConform"));
 
 		caseConform.addActionListener(new ActionListener() {
 

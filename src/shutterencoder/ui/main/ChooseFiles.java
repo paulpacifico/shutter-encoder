@@ -253,11 +253,11 @@ public class ChooseFiles extends Main {
 
 		    @Override
 		    public void intervalRemoved(ListDataEvent e) {
-                String previewPath = VideoPlayerCore.videoPath;
-                if (previewPath != null && !list.isEmpty() && !list.contains(previewPath)
-                        && !scanIsRunning && !inputDeviceIsRunning) {
-                    VideoPlayerCore.playerStop();
-                }
+		    	String previewPath = VideoPlayerCore.videoPath;
+		    	if (previewPath != null && !list.contains(previewPath)
+		    	        && !scanIsRunning && !inputDeviceIsRunning) {
+		    	    VideoPlayerCore.playerStop();		    	    
+		    	}
 		        checkVisibility();
 		    }
 

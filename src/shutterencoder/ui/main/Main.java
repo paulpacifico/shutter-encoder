@@ -80,7 +80,6 @@ import shutterencoder.library.Anonymizer;
 import shutterencoder.library.BackgroundRemover;
 import shutterencoder.library.Demucs;
 import shutterencoder.library.Deoldify;
-import shutterencoder.library.Exiftool;
 import shutterencoder.library.FFmpeg;
 import shutterencoder.library.FFprobe;
 import shutterencoder.library.LibraryUtils;
@@ -688,6 +687,24 @@ public class Main {
 
 	public static void main(String[] args) {
 		
+		if (System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("mac")
+		        && Desktop.isDesktopSupported()) {
+		    Desktop desktop = Desktop.getDesktop();
+		    if (desktop.isSupported(Desktop.Action.APP_OPEN_FILE)) {
+		        desktop.setOpenFileHandler(e -> {
+		            List<File> files = e.getFiles();
+		            if (files == null || files.isEmpty()) {
+		                return;
+		            }
+		            SwingUtilities.invokeLater(() -> {
+		                for (File f : files) {
+		                    addDroppedFiles(f);
+		                }
+		            });
+		        });
+		    }
+		}
+		
 		SwingUtilities.invokeLater(() -> new SplashRenderer());
 
 		System.setProperty("awt.useSystemAAFontSettings", "on");
@@ -826,6 +843,18 @@ public class Main {
 		{
 			btnStart.doClick();
 		}
+	}
+	
+	private static void addDroppedFiles(File file) {
+	    if (file == null)
+	        return;
+	    
+	    String path = file.getAbsolutePath();
+	    if (path.toLowerCase(Locale.ROOT).endsWith(".enc"))
+	        return;
+	    
+	    if (droppedFiles.contains(path) == false)
+	        droppedFiles.add(path);
 	}
 
 	public void initializeUI(boolean presetFile) {		
@@ -1276,7 +1305,6 @@ public class Main {
 		btnStart.requestFocus();
 		
 		Ytdlp.update();
-		Exiftool.run('"' + "" + '"'); // Preload the binary
 
 		// Right_to_left
 		if (getLanguage.contains(Locale.of("ar").getDisplayLanguage())) {

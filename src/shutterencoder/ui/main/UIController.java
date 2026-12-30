@@ -3937,7 +3937,7 @@ public class UIController extends Main {
 								addToList.setText(language.getProperty("dropFilesHere"));
 							}								
 							else
-								addToList.setText(language.getProperty(""));
+								addToList.setText("");
 
 							caseDisplay.setEnabled(false);
 							caseDisplay.setSelected(false);

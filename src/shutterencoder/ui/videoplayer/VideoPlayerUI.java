@@ -1243,7 +1243,10 @@ public class VideoPlayerUI {
 						{	
 							//Clear the buffer
 							VideoPlayerCore.bufferedFrames.clear();
-						}
+							
+							//Sync playerCurrentFrame to the latest bufferCurrentFrame
+							VideoPlayerCore.playerCurrentFrame = VideoPlayerCore.bufferCurrentFrame;
+						}						
 						
 						if (previousFrame)
 						{
@@ -1894,6 +1897,7 @@ public class VideoPlayerUI {
                     && sliderSpeed.getValue() == 2
                     && fullscreenPlayer == false
                     && mouseIsPressed == false
+                    && frameControl == false
                     && Main.inputDeviceIsRunning == false)
 		            {
 		                showFPS.setVisible(true);

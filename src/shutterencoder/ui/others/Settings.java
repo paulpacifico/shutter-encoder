@@ -94,6 +94,7 @@ import com.formdev.flatlaf.util.SystemFileChooser;
 
 import shutterencoder.library.FFmpeg;
 import shutterencoder.library.FFprobe;
+import shutterencoder.library.Ytdlp;
 import shutterencoder.ui.main.Main;
 import shutterencoder.ui.main.UIController;
 import shutterencoder.ui.renderers.AntiAliasedRoundRectangle;
@@ -144,6 +145,8 @@ public class Settings {
 	public static JTextField txtExclude = new JTextField();
 	public static JCheckBox btnCustomFFmpegPath = new JCheckBox(Main.language.getProperty("btnCustomFFmpegPath"));
 	public static JTextField txtCustomFFmpegPath = new JTextField();
+	public static JCheckBox btnCustomYtdlpPath = new JCheckBox(Main.language.getProperty("btnCustomFFmpegPath").replaceAll("(?i)ffmpeg", "yt-dlp"));
+	public static JTextField txtCustomYtdlpPath = new JTextField();
 	private JLabel defaultOutput1 = new JLabel(Main.language.getProperty("output") + "1 " + Main.language.getProperty("toDefault"));
 	private JLabel defaultOutput2 = new JLabel(Main.language.getProperty("output") + "2 " + Main.language.getProperty("toDefault"));
 	private JLabel defaultOutput3 = new JLabel(Main.language.getProperty("output") + "3 " + Main.language.getProperty("toDefault"));
@@ -181,6 +184,8 @@ public class Settings {
 		btnEmptyListAtEnd.setName("btnEmptyListAtEnd");
 		btnCustomFFmpegPath.setName("btnCustomFFmpegPath");
 		txtCustomFFmpegPath.setName("txtCustomFFmpegPath");
+		btnCustomYtdlpPath.setName("btnCustomYtdlpPath");
+		txtCustomYtdlpPath.setName("txtCustomYtdlpPath");
 		lblDestination1.setName("lblDestination1");
 		lblDestination2.setName("lblDestination2");
 		lblDestination3.setName("lblDestination3");
@@ -550,7 +555,7 @@ public class Settings {
 			txtCustomFFmpegPath.setEnabled(false);
 				
 		txtCustomFFmpegPath.setText("/usr/bin/ffmpeg");			
-		txtCustomFFmpegPath.setBounds(btnCustomFFmpegPath.getX() + btnCustomFFmpegPath.getWidth() + 6, btnCustomFFmpegPath.getLocation().y - 4,  frame.getWidth() - (btnCustomFFmpegPath.getLocation().x + btnCustomFFmpegPath.getWidth()) - 32, 21);
+		txtCustomFFmpegPath.setBounds(btnCustomFFmpegPath.getX() + btnCustomFFmpegPath.getWidth() + 6, btnCustomFFmpegPath.getLocation().y - 3,  frame.getWidth() - (btnCustomFFmpegPath.getLocation().x + btnCustomFFmpegPath.getWidth()) - 32, 21);
 		frame.getContentPane().add(txtCustomFFmpegPath);
 				
 		txtCustomFFmpegPath.addKeyListener(new KeyListener() {
@@ -594,8 +599,37 @@ public class Settings {
 			
 		});
 		
+		btnCustomYtdlpPath.setFont(new Font(Main.mainFont, Font.PLAIN, 12));
+		btnCustomYtdlpPath.setBounds(12, btnCustomFFmpegPath.getLocation().y + btnCustomFFmpegPath.getHeight() + 10, btnCustomYtdlpPath.getPreferredSize().width, 16);
+		frame.getContentPane().add(btnCustomYtdlpPath);
+		
+		btnCustomYtdlpPath.addActionListener(new ActionListener(){
+		
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				
+				txtCustomYtdlpPath.setEnabled(btnCustomYtdlpPath.isSelected());
+				Ytdlp.checkYOUTUBEDL();
+			}
+		});
+		
+		txtCustomYtdlpPath.setFont(new Font(Main.mainFont, Font.PLAIN, 12));
+		txtCustomYtdlpPath.setEnabled(btnCustomYtdlpPath.isSelected());
+		txtCustomYtdlpPath.setText("/usr/bin/yt-dlp");
+		txtCustomYtdlpPath.setBounds(btnCustomYtdlpPath.getX() + btnCustomYtdlpPath.getWidth() + 6, btnCustomYtdlpPath.getLocation().y - 3,  frame.getWidth() - (btnCustomYtdlpPath.getLocation().x + btnCustomYtdlpPath.getWidth()) - 32, 21);
+		frame.getContentPane().add(txtCustomYtdlpPath);
+		
+		txtCustomYtdlpPath.addActionListener(new ActionListener(){
+		
+			@Override
+			public void actionPerformed(ActionEvent arg0) { //Enter key
+				
+				Ytdlp.checkYOUTUBEDL();
+			}
+		});
+		
 		btnPreviewOutput.setFont(new Font(Main.mainFont, Font.PLAIN, 12));
-		btnPreviewOutput.setBounds(12, btnCustomFFmpegPath.getLocation().y + btnCustomFFmpegPath.getHeight() + 10, btnPreviewOutput.getPreferredSize().width, 16);
+		btnPreviewOutput.setBounds(12, btnCustomYtdlpPath.getLocation().y + btnCustomYtdlpPath.getHeight() + 10, btnPreviewOutput.getPreferredSize().width, 16);
 		frame.getContentPane().add(btnPreviewOutput);
 			
 		btnPreviewOutput.addActionListener(new ActionListener() {

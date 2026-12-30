@@ -209,7 +209,6 @@ public class Corrections extends Main {
 		
 		caseDeblock = new JCheckBox(Main.language.getProperty("caseDeblock") + Main.language.getProperty("colon") + " 0");
 		caseDeblock.setName("caseDeblock");
-		caseDeblock.setToolTipText(Main.language.getProperty("tooltipDeblock"));
 		caseDeblock.setFont(new Font(Main.mainFont, Font.PLAIN, 12));
 		caseDeblock.setSize(caseDetails.getWidth(), 23);
 

@@ -513,7 +513,7 @@ public class ChooseFunction extends Main {
 								{
 									JOptionPane.showMessageDialog(frame,
 											language.getProperty("incompatibleInputDevice"),
-											language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
+											language.getProperty("menuItemInputDevice"), JOptionPane.ERROR_MESSAGE);
 									
 									btnStart.setEnabled(true);
 								}
@@ -528,7 +528,7 @@ public class ChooseFunction extends Main {
 								{
 									JOptionPane.showMessageDialog(frame,
 											language.getProperty("incompatibleInputDevice"),
-											language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
+											language.getProperty("menuItemInputDevice"), JOptionPane.ERROR_MESSAGE);
 								
 									btnStart.setEnabled(true);
 								}
@@ -541,7 +541,7 @@ public class ChooseFunction extends Main {
 								{
 									JOptionPane.showMessageDialog(frame,
 											language.getProperty("incompatibleInputDevice"),
-											language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
+											language.getProperty("menuItemInputDevice"), JOptionPane.ERROR_MESSAGE);
 									
 									btnStart.setEnabled(true);
 								}
@@ -554,7 +554,7 @@ public class ChooseFunction extends Main {
 								{
 									JOptionPane.showMessageDialog(frame,
 											language.getProperty("incompatibleInputDevice"),
-											language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
+											language.getProperty("menuItemInputDevice"), JOptionPane.ERROR_MESSAGE);
 									
 									btnStart.setEnabled(true);
 								}
@@ -569,7 +569,7 @@ public class ChooseFunction extends Main {
 								if (inputDeviceIsRunning) {
 									JOptionPane.showMessageDialog(frame,
 											language.getProperty("incompatibleInputDevice"),
-											language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
+											language.getProperty("menuItemInputDevice"), JOptionPane.ERROR_MESSAGE);
 									
 									btnStart.setEnabled(true);
 								} else if (comboFilter.getSelectedItem().toString().equals(language.getProperty("setAll")))
@@ -580,7 +580,7 @@ public class ChooseFunction extends Main {
 								if (inputDeviceIsRunning) {
 									JOptionPane.showMessageDialog(frame,
 											language.getProperty("incompatibleInputDevice"),
-											language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
+											language.getProperty("menuItemInputDevice"), JOptionPane.ERROR_MESSAGE);
 								
 									btnStart.setEnabled(true);
 								} else
@@ -589,7 +589,7 @@ public class ChooseFunction extends Main {
 								if (inputDeviceIsRunning) {
 									JOptionPane.showMessageDialog(frame,
 											language.getProperty("incompatibleInputDevice"),
-											language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
+											language.getProperty("menuItemInputDevice"), JOptionPane.ERROR_MESSAGE);
 									
 									btnStart.setEnabled(true);
 								} else if (scanIsRunning) {
@@ -605,7 +605,7 @@ public class ChooseFunction extends Main {
 								{
 									JOptionPane.showMessageDialog(frame,								
 									language.getProperty("incompatibleInputDevice"),
-									language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
+									language.getProperty("menuItemInputDevice"), JOptionPane.ERROR_MESSAGE);
 									
 									btnStart.setEnabled(true);
 								}
@@ -620,7 +620,7 @@ public class ChooseFunction extends Main {
 								{
 									JOptionPane.showMessageDialog(frame,								
 									language.getProperty("incompatibleInputDevice"),
-									language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
+									language.getProperty("menuItemInputDevice"), JOptionPane.ERROR_MESSAGE);
 
 									btnStart.setEnabled(true);
 								}
@@ -633,7 +633,7 @@ public class ChooseFunction extends Main {
 								{
 									JOptionPane.showMessageDialog(frame,								
 									language.getProperty("incompatibleInputDevice"),
-									language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
+									language.getProperty("menuItemInputDevice"), JOptionPane.ERROR_MESSAGE);
 									
 									btnStart.setEnabled(true);
 								}
@@ -646,7 +646,7 @@ public class ChooseFunction extends Main {
 								{
 									JOptionPane.showMessageDialog(frame,								
 									language.getProperty("incompatibleInputDevice"),
-									language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
+									language.getProperty("menuItemInputDevice"), JOptionPane.ERROR_MESSAGE);
 									
 									btnStart.setEnabled(true);
 								}
@@ -659,7 +659,7 @@ public class ChooseFunction extends Main {
 								{
 									JOptionPane.showMessageDialog(frame,								
 									language.getProperty("incompatibleInputDevice"),
-									language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
+									language.getProperty("menuItemInputDevice"), JOptionPane.ERROR_MESSAGE);
 									
 									btnStart.setEnabled(true);
 								}		
@@ -672,7 +672,7 @@ public class ChooseFunction extends Main {
 								{
 									JOptionPane.showMessageDialog(frame,								
 									language.getProperty("incompatibleInputDevice"),
-									language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
+									language.getProperty("menuItemInputDevice"), JOptionPane.ERROR_MESSAGE);
 									
 									btnStart.setEnabled(true);
 								}
@@ -683,7 +683,7 @@ public class ChooseFunction extends Main {
 								if (inputDeviceIsRunning) {
 									JOptionPane.showMessageDialog(frame,
 											language.getProperty("incompatibleInputDevice"),
-											language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
+											language.getProperty("menuItemInputDevice"), JOptionPane.ERROR_MESSAGE);
 									
 									btnStart.setEnabled(true);
 								} else if (scanIsRunning) {
@@ -701,7 +701,7 @@ public class ChooseFunction extends Main {
 								{
 									JOptionPane.showMessageDialog(frame,
 											language.getProperty("incompatibleInputDevice"),
-											language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
+											language.getProperty("menuItemInputDevice"), JOptionPane.ERROR_MESSAGE);
 								
 									btnStart.setEnabled(true);
 								}
@@ -714,7 +714,7 @@ public class ChooseFunction extends Main {
 								{
 									JOptionPane.showMessageDialog(frame,
 											language.getProperty("incompatibleInputDevice"),
-											language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
+											language.getProperty("menuItemInputDevice"), JOptionPane.ERROR_MESSAGE);
 								
 									btnStart.setEnabled(true);
 								}
@@ -739,7 +739,7 @@ public class ChooseFunction extends Main {
 								{
 									JOptionPane.showMessageDialog(frame,
 											language.getProperty("incompatibleInputDevice"),
-											language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
+											language.getProperty("menuItemInputDevice"), JOptionPane.ERROR_MESSAGE);
 									
 									btnStart.setEnabled(true);
 								} else
@@ -802,7 +802,7 @@ public class ChooseFunction extends Main {
 								{
 									JOptionPane.showMessageDialog(frame,
 											language.getProperty("incompatibleInputDevice"),
-											language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
+											language.getProperty("menuItemInputDevice"), JOptionPane.ERROR_MESSAGE);
 									
 									btnStart.setEnabled(true);
 								}
@@ -815,7 +815,7 @@ public class ChooseFunction extends Main {
 								{
 									JOptionPane.showMessageDialog(frame,
 											language.getProperty("incompatibleInputDevice"),
-											language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
+											language.getProperty("menuItemInputDevice"), JOptionPane.ERROR_MESSAGE);
 									
 									btnStart.setEnabled(true);
 								}
@@ -839,7 +839,7 @@ public class ChooseFunction extends Main {
 								{
 									JOptionPane.showMessageDialog(frame,
 											language.getProperty("incompatibleInputDevice"),
-											language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
+											language.getProperty("menuItemInputDevice"), JOptionPane.ERROR_MESSAGE);
 									
 									btnStart.setEnabled(true);
 								} 
@@ -851,7 +851,7 @@ public class ChooseFunction extends Main {
 								{
 									JOptionPane.showMessageDialog(frame,
 											language.getProperty("incompatibleInputDevice"),
-											language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
+											language.getProperty("menuItemInputDevice"), JOptionPane.ERROR_MESSAGE);
 									
 									btnStart.setEnabled(true);
 								}
@@ -869,7 +869,7 @@ public class ChooseFunction extends Main {
 								{
 									JOptionPane.showMessageDialog(frame,
 											language.getProperty("incompatibleInputDevice"),
-											language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
+											language.getProperty("menuItemInputDevice"), JOptionPane.ERROR_MESSAGE);
 									
 									btnStart.setEnabled(true);
 								} else
@@ -895,7 +895,7 @@ public class ChooseFunction extends Main {
 						if (inputDeviceIsRunning)
 						{
 							JOptionPane.showMessageDialog(frame, language.getProperty("incompatibleInputDevice"),
-									language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
+									language.getProperty("menuItemInputDevice"), JOptionPane.ERROR_MESSAGE);
 							
 							btnStart.setEnabled(true);
 						}

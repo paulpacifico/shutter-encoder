@@ -288,7 +288,7 @@ public class Transitions extends Main {
 
 				if (Main.inputDeviceIsRunning) {
 					JOptionPane.showMessageDialog(frame, Main.language.getProperty("incompatibleInputDevice"),
-							Main.language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
+							Main.language.getProperty("menuItemInputDevice"), JOptionPane.ERROR_MESSAGE);
 					caseVideoFadeOut.setSelected(false);
 				}
 
@@ -456,7 +456,7 @@ public class Transitions extends Main {
 
 				if (Main.inputDeviceIsRunning) {
 					JOptionPane.showMessageDialog(frame, Main.language.getProperty("incompatibleInputDevice"),
-							Main.language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
+							Main.language.getProperty("menuItemInputDevice"), JOptionPane.ERROR_MESSAGE);
 					caseAudioFadeOut.setSelected(false);
 				}
 

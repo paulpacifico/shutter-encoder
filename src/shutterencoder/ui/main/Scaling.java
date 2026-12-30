@@ -384,7 +384,7 @@ public class Scaling extends Main {
 
 				if (inputDeviceIsRunning) {
 					JOptionPane.showMessageDialog(frame, language.getProperty("incompatibleInputDevice"),
-							language.getProperty("menuItemScreenRecord"), JOptionPane.ERROR_MESSAGE);
+							language.getProperty("menuItemInputDevice"), JOptionPane.ERROR_MESSAGE);
 					caseCreateSequence.setSelected(false);
 				}
 

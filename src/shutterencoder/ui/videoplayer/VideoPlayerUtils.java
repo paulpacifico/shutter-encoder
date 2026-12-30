@@ -1069,7 +1069,7 @@ public class VideoPlayerUtils extends VideoPlayerCore {
 		{
 			sliderChange = true;
 			playerSetTime(totalFrames - 1);
-			sliderChange = false;    		
+			sliderChange = false;
 		}
 		else if (inputTime < 0)
 		{
@@ -1240,34 +1240,46 @@ public class VideoPlayerUtils extends VideoPlayerCore {
 					
 					if (newWaveform || waveform == null)
 					{							
-						long size = 6000;
-	
-						String start = "";
-						String duration = "";
-						
-						//IMPORTANT
-						if (size > 549944)
-							size = 549944;
-						
 						String inputMedia = videoPath;
 						if (Main.comboFonctions.getSelectedItem().equals(Main.language.getProperty("functionReplaceAudio")) && Main.fileList.getSelectedIndex() + 1 < Main.list.getSize())
 							inputMedia = Main.list.getElementAt(Main.fileList.getSelectedIndex() + 1);
 						
-						if (FFprobe.channels > 1 && comboAudioTrack.isVisible())
-						{		
-							if (comboAudioTrack.getSelectedItem() != null && comboAudioTrack.getSelectedItem().equals("Mix"))
-							{
-								LibraryUtils.playerWaveform(start + " -v quiet -hide_banner -i " + '"' + inputMedia + '"' + " -filter_complex " + '"' + "[0:a]amerge=inputs=" + FFprobe.channels + ",aresample=" + size +"," + duration + "aformat=channel_layouts=mono,compand,showwavespic=size=" + size + "x" + waveformContainer.getHeight() + ":colors=0xE1E1E1,format=rgba,colorkey=black:0.01" + '"'  + " -vn -frames:v 1 -c:v png -f image2pipe -"); 
-							}
-							else
-							{
-								LibraryUtils.playerWaveform(start + " -v quiet -hide_banner -i " + '"' + inputMedia + '"' + " -filter_complex " + '"' + "[0:a:" + comboAudioTrack.getSelectedIndex() + "]aresample=" + size + "," + duration + "aformat=channel_layouts=mono,compand,showwavespic=size=" + size + "x" + waveformContainer.getHeight() + ":colors=0xE1E1E1,format=rgba,colorkey=black:0.01" + '"' + " -vn -frames:v 1 -c:v png -f image2pipe -"); 
-							}
-						}
-						else
-						{
-							LibraryUtils.playerWaveform(start + " -v quiet -hide_banner -i " + '"' + inputMedia + '"' + " -filter_complex " + '"' + "[0:a]aresample=" + size + "," + duration + "aformat=channel_layouts=mono,compand,showwavespic=size=" + size + "x" + waveformContainer.getHeight() + ":colors=0xE1E1E1,format=rgba,colorkey=black:0.01" + '"' + " -vn -frames:v 1 -c:v png -f image2pipe -");  																
-						}						
+						String audioFilter = "[0:a]";
+					    if (FFprobe.channels > 1 && comboAudioTrack.isVisible()) {
+
+					        if ("Mix".equals(comboAudioTrack.getSelectedItem()))
+					        {
+					            audioFilter = "[0:a]amerge=inputs=" + FFprobe.channels + ",";
+					        }
+					        else
+					            audioFilter = "[0:a:" + comboAudioTrack.getSelectedIndex() + "]";					        
+					    }
+
+					    int size = 6000;
+					    
+					    //NTSC ratio
+					    double ntscRatio = 1.0;
+					    if (Timecode.isNonDropFrame())
+					    {
+					    	if (FFprobe.currentFPS == 29.97f)      ntscRatio = 1 - 0.03 / 29.97;
+					    	else if (FFprobe.currentFPS == 59.94f) ntscRatio = 1 - 0.06 / 59.94;
+					    	else if (FFprobe.currentFPS == 23.98f) ntscRatio = 1 - 0.024 / 23.98;
+					    }
+
+					    double pictureSeconds = fileDuration / 1000.0 / ntscRatio;
+					    long samplesPerColumn = Math.max(32, (long) Math.ceil(pictureSeconds * 6000 / size));
+					    long pictureSamples = size * samplesPerColumn;
+					    long sampleRate = Math.round(pictureSamples / pictureSeconds);
+
+					    String filter = audioFilter
+					    		+ "aresample=" + sampleRate + ":first_pts=0"
+					    		+ ",aformat=channel_layouts=mono,compand"
+					    		+ ",apad=whole_len=" + pictureSamples
+					    		+ ",atrim=end_sample=" + pictureSamples
+					    		+ ",showwavespic=size=" + size + "x" + waveformContainer.getHeight() + ":colors=0xE1E1E1"
+					    		+ ",format=rgba,colorkey=black:0.01";
+						
+					    LibraryUtils.playerWaveform(" -v quiet -hide_banner -i " + '"' + inputMedia + '"' + " -filter_complex " + '"' + filter + '"' + " -vn -frames:v 1 -c:v png -f image2pipe -");				
 						
 						if (RenderQueue.frame != null && RenderQueue.frame.isVisible())
 						{

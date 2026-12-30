@@ -916,12 +916,16 @@ public class Destination extends Main {
 		txtPrefix.setColumns(10);
 		txtPrefix.setEnabled(false);
 		txtPrefix.setFont(new Font("SansSerif", Font.PLAIN, 12));
-		txtPrefix.setBounds(casePrefix.getLocation().x + casePrefix.getWidth() + 6, casePrefix.getLocation().y + 1,
-				grpDestination.getWidth() - (casePrefix.getLocation().x + casePrefix.getWidth()) - 18, 21);
-		txtPrefix.setToolTipText(
-				"<html>{codec/function}<br>{preset}<br>{resolution/scale}<br>{width}<br>{height}<br>{ratio/aspect}<br>{framerate/fps}<br>{bitrate}<br>{timecode}<br>{duration/time}<br>{date}</html>");
+		txtPrefix.setBounds(casePrefix.getLocation().x + casePrefix.getWidth() + 6, casePrefix.getLocation().y + 1, grpDestination.getWidth() - (casePrefix.getLocation().x + casePrefix.getWidth()) - 18, 21);
 		destination1.add(txtPrefix);
 		addPlaceholdersMenu(txtPrefix);
+		
+		txtPrefix.addMouseListener(new MouseAdapter() {
+		    @Override
+		    public void mouseEntered(MouseEvent e) {
+		        showPlaceholders(txtPrefix);
+		    }
+		});
 
 		casePrefix.addActionListener(new ActionListener() {
 
@@ -952,13 +956,16 @@ public class Destination extends Main {
 		txtExtension.setColumns(10);
 		txtExtension.setEnabled(false);
 		txtExtension.setFont(new Font("SansSerif", Font.PLAIN, 12));
-		txtExtension.setBounds(btnExtension.getLocation().x + btnExtension.getWidth() + 6,
-				btnExtension.getLocation().y + 1,
-				grpDestination.getWidth() - (btnExtension.getLocation().x + btnExtension.getWidth()) - 18, 21);
-		txtExtension.setToolTipText(
-				"<html>{codec/function}<br>{preset}<br>{resolution/scale}<br>{width}<br>{height}<br>{ratio/aspect}<br>{framerate/fps}<br>{bitrate}<br>{timecode}<br>{duration/time}<br>{date}</html>");
+		txtExtension.setBounds(btnExtension.getLocation().x + btnExtension.getWidth() + 6, btnExtension.getLocation().y + 1, grpDestination.getWidth() - (btnExtension.getLocation().x + btnExtension.getWidth()) - 18, 21);
 		destination1.add(txtExtension);
 		addPlaceholdersMenu(txtExtension);
+		
+		txtExtension.addMouseListener(new MouseAdapter() {
+		    @Override
+		    public void mouseEntered(MouseEvent e) {
+		        showPlaceholders(txtExtension);
+		    }
+		});
 
 		btnExtension.addActionListener(new ActionListener() {
 
@@ -990,8 +997,7 @@ public class Destination extends Main {
 				} else {
 					txtExtension.setEnabled(false);
 
-					if (txtExtension.getText()
-							.contains(comboFonctions.getSelectedItem().toString().replace(" ", "_"))) {
+					if (txtExtension.getText().contains(comboFonctions.getSelectedItem().toString().replace(" ", "_"))) {
 						txtExtension.setText("");
 					}
 				}
