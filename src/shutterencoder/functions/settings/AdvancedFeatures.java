@@ -659,13 +659,48 @@ public class AdvancedFeatures extends Main {
         return "";
 	}
 	
+	private static boolean useVariableFrameRateDecimation() {
+
+		if (caseDecimate.isSelected() == false || caseConform.isSelected() || caseForcerEntrelacement.isSelected())
+		{
+			return false;
+		}
+
+		String sync = Settings.comboSync.getSelectedItem().toString();
+		if (sync.equals("auto") == false && sync.equals("vfr") == false && sync.equals("passthrough") == false)
+		{
+			return false;
+		}
+
+		String extension = comboFilter.getSelectedItem().toString();
+		if (extension.equals(".mp4") == false && extension.equals(".mov") == false
+			&& extension.equals(".mkv") == false && extension.equals(".webm") == false)
+		{
+			return false;
+		}
+
+		switch (comboFonctions.getSelectedItem().toString())
+		{
+			case "AV1":
+			case "H.264":
+			case "H.265":
+			case "H.266":
+			case "VP8":
+			case "VP9":
+				return true;
+		}
+
+		return false;
+	}
+
 	public static String setDecimate(String filterComplex) {
 	
 		if (caseDecimate.isSelected())
 		{			
 			if (filterComplex != "") filterComplex += ",";	
 			
-			filterComplex += "mpdecimate,setpts=N/FRAME_RATE/TB";	
+			// Keep the original timestamps for VFR output so audio stays in sync.
+			filterComplex += useVariableFrameRateDecimation() ? "mpdecimate" : "mpdecimate,setpts=N/FRAME_RATE/TB";
 		}
 
 		return filterComplex;
@@ -789,6 +824,10 @@ public class AdvancedFeatures extends Main {
 		{
 			return " -fps_mode vfr";
 		}
+		else if (useVariableFrameRateDecimation())
+		{
+			return ""; // Do not force the nominal frame rate on VFR output.
+		}
 		
 		if (caseForcerDesentrelacement.isSelected() && (lblTFF.getText().contains("x2") || comboForcerDesentrelacement.getSelectedItem().toString().equals("detelecine")))
 		{
@@ -901,6 +940,10 @@ public class AdvancedFeatures extends Main {
 		if (Settings.comboSync.getSelectedItem().equals("auto") == false)
 		{
 			flags += " -fps_mode " + Settings.comboSync.getSelectedItem();	
+		}
+		else if (useVariableFrameRateDecimation() && inputDeviceIsRunning == false)
+		{
+			flags += " -fps_mode vfr";
 		}
 		
 		if (caseGamma.isSelected())
